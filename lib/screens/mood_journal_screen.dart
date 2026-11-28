@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -207,6 +208,12 @@ class _JournalEntryCard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _CardActionButton(
+                icon: Icons.copy,
+                tooltip: 'Copy entry',
+                onTap: () => _copyEntry(context),
+              ),
+              const SizedBox(height: 8),
+              _CardActionButton(
                 icon: Icons.edit_outlined,
                 tooltip: 'Edit entry',
                 onTap: () {
@@ -227,6 +234,24 @@ class _JournalEntryCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  void _copyEntry(BuildContext context) {
+    final note = entry.note?.trim() ?? '';
+    final reflection = entry.promptResponse?.trim() ?? '';
+    final parts = <String>[
+      '${entry.mood.label} — '
+      '${DateFormat('EEE, MMM d, yyyy · h:mm a').format(entry.loggedAt)}',
+      if (note.isNotEmpty) note,
+      if (reflection.isNotEmpty) 'Reflection: $reflection',
+    ];
+    Clipboard.setData(ClipboardData(text: parts.join('\n')));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('Entry copied to clipboard'),
+        duration: Duration(seconds: 2),
+      ));
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {

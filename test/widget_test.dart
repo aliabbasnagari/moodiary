@@ -150,6 +150,25 @@ void main() {
     expect(find.text('Restored via undo'), findsOneWidget);
   });
 
+  testWidgets('copies a journal entry to the clipboard',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'Copy me');
+
+    // Switch to the Journal tab.
+    await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+
+    // Tap the copy action on the entry card.
+    await tester.tap(find.byTooltip('Copy entry'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Entry copied to clipboard'), findsOneWidget);
+  });
+
   testWidgets('shows goal progress and nudge banner on the log tab',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
