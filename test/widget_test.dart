@@ -126,6 +126,30 @@ void main() {
     expect(find.text('To be deleted'), findsNothing);
   });
 
+  testWidgets('restores a deleted entry via the undo action',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'Restored via undo');
+    expect(find.text('Restored via undo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete entry'));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Restored via undo'), findsNothing);
+
+    // Undo from the snackbar
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Restored via undo'), findsOneWidget);
+  });
+
   testWidgets('shows goal progress and nudge banner on the log tab',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));

@@ -101,6 +101,13 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
     _scheduleSave();
   }
 
+  /// Re-inserts a previously removed entry (used by the snackbar "Undo").
+  void addEntry(MoodEntry entry) {
+    state = [...state, entry]
+      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    _scheduleSave();
+  }
+
   void clear() {
     state = const [];
     _scheduleSave();

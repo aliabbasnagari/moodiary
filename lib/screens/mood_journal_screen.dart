@@ -253,12 +253,18 @@ class _JournalEntryCard extends ConsumerWidget {
       ),
     );
     if (confirmed == true) {
-      ref.read(moodEntriesProvider.notifier).removeEntry(entry.id);
+      final removed = entry;
+      final notifier = ref.read(moodEntriesProvider.notifier);
+      notifier.removeEntry(removed.id);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-          content: Text('Entry deleted'),
-          duration: Duration(milliseconds: 1200),
+        ..showSnackBar(SnackBar(
+          content: const Text('Entry deleted'),
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => notifier.addEntry(removed),
+          ),
         ));
     }
   }
