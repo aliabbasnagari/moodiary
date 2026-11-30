@@ -169,6 +169,26 @@ void main() {
     expect(find.text('Entry copied to clipboard'), findsOneWidget);
   });
 
+  testWidgets('deletes an entry from the edit dialog',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'Delete from dialog');
+
+    // Open the edit dialog from the timeline card.
+    await tester.tap(find.byTooltip('Edit entry'));
+    await tester.pump();
+
+    // Delete from the dialog's action row.
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Delete from dialog'), findsNothing);
+    expect(find.text('Entry deleted'), findsOneWidget);
+  });
+
   testWidgets('shows goal progress and nudge banner on the log tab',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));

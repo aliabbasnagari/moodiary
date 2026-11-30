@@ -139,11 +139,32 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
+       actions: [
+         TextButton(
+           style: TextButton.styleFrom(foregroundColor: Colors.red),
+           onPressed: () {
+             final removed = widget.entry;
+             final notifier = ref.read(moodEntriesProvider.notifier);
+             final messenger = ScaffoldMessenger.of(context);
+             notifier.removeEntry(removed.id);
+             Navigator.pop(context);
+             messenger
+               ..hideCurrentSnackBar()
+               ..showSnackBar(SnackBar(
+                 content: const Text('Entry deleted'),
+                 duration: const Duration(seconds: 5),
+                 action: SnackBarAction(
+                   label: 'Undo',
+                   onPressed: () => notifier.addEntry(removed),
+                 ),
+               ));
+           },
+           child: const Text('Delete'),
+         ),
+         TextButton(
+           onPressed: () => Navigator.pop(context),
+           child: const Text('Cancel'),
+         ),
         FilledButton(
           onPressed: () {
             final updated = widget.entry.copyWith(
