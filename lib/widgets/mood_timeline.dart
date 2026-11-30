@@ -9,14 +9,19 @@ import 'mood_entry_edit_dialog.dart';
 import 'mood_face.dart';
 
 class MoodTimeline extends ConsumerWidget {
-  const MoodTimeline({super.key});
+  const MoodTimeline({
+    super.key,
+    this.emptyHint = 'Tap a face above to log one',
+  });
+
+  final String emptyHint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entries = ref.watch(recentMoodEntriesProvider);
 
     if (entries.isEmpty) {
-      return _EmptyState(context);
+      return _EmptyState(context, hint: emptyHint);
     }
 
     return SizedBox(
@@ -33,7 +38,7 @@ class MoodTimeline extends ConsumerWidget {
     );
   }
 
-  Widget _EmptyState(BuildContext context) {
+  Widget _EmptyState(BuildContext context, {required String hint}) {
     return SizedBox(
       height: 160,
       child: Center(
@@ -53,7 +58,7 @@ class MoodTimeline extends ConsumerWidget {
                   ),
             ),
             Text(
-              'Tap a face above to log one',
+              hint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.black45,
                   ),

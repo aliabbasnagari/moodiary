@@ -189,6 +189,22 @@ void main() {
     expect(find.text('Entry deleted'), findsOneWidget);
   });
 
+  testWidgets(
+      'shows a context-appropriate empty state on the timeline tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    // Switch to the Timeline tab while no moods are logged.
+    await tester.tap(find.text('Timeline'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No moods yet'), findsWidgets);
+    expect(
+        find.text('Log a mood from the Log tab to see it here'),
+        findsOneWidget);
+  });
+
   testWidgets('shows goal progress and nudge banner on the log tab',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));

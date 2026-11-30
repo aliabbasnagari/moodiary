@@ -139,7 +139,9 @@ class _MoodHomeScreenState extends State<MoodHomeScreen>
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: const MoodTimeline(),
+        child: const MoodTimeline(
+          emptyHint: 'Log a mood from the Log tab to see it here',
+        ),
       ),
     );
   }
