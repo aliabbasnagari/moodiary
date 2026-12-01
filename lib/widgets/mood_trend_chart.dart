@@ -183,7 +183,7 @@ class _TrendPainter extends CustomPainter {
             _accent.withValues(alpha: 0.22),
             _accent.withValues(alpha: 0.02),
           ],
-        ).createShader(Offset.zero & size),
+        ),
     );
 
     // The trend line itself.
