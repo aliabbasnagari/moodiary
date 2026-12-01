@@ -29,11 +29,7 @@ class WeekMoodStrip extends ConsumerWidget {
     }
     final moodsByDay = <String, List<Mood>>{
       for (final day in byDay.entries)
-        day.key: day.value
-            .toList()
-              ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt))
-            .map((entry) => entry.mood)
-            .toList(),
+        day.key: _moodsOldestFirst(day.value),
     };
 
     return Column(
@@ -76,6 +72,13 @@ class WeekMoodStrip extends ConsumerWidget {
   }
 
   static String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
+  /// The day's moods in the order they were logged (oldest first).
+  static List<Mood> _moodsOldestFirst(List<MoodEntry> entries) {
+    final sorted = [...entries]
+      ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
+    return sorted.map((entry) => entry.mood).toList(growable: false);
+  }
 }
 
 class _DayCell extends StatelessWidget {

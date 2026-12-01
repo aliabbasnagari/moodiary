@@ -1,4 +1,4 @@
-import 'dart:ui' show Gradient;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -176,7 +176,7 @@ class _TrendPainter extends CustomPainter {
     canvas.drawPath(
       area,
       Paint()
-        ..shader = Gradient.linear(
+        ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(0, height),
           [
@@ -187,9 +187,10 @@ class _TrendPainter extends CustomPainter {
     );
 
     // The trend line itself.
-    final line = Path()..moveTo(points.first);
+    final line = Path()
+      ..moveTo(points.first.dx, points.first.dy);
     for (final point in points.skip(1)) {
-      line.lineTo(point);
+      line.lineTo(point.dx, point.dy);
     }
     canvas.drawPath(
       line,
