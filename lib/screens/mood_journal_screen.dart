@@ -11,14 +11,30 @@ import '../widgets/journal_filter_bar.dart';
 import '../widgets/mood_entry_edit_dialog.dart';
 import '../widgets/mood_face.dart';
 import '../widgets/mood_recovery_card.dart';
+import '../widgets/mood_trend_chart.dart';
 import '../widgets/trigger_insights_card.dart';
 import '../widgets/weekly_recap_card.dart';
 
-class MoodJournalScreen extends ConsumerWidget {
+class MoodJournalScreen extends ConsumerStatefulWidget {
   const MoodJournalScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MoodJournalScreen> createState() => _MoodJournalScreenState();
+}
+
+class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController =
+      TabController(length: 2, vsync: this);
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final allEntries = ref.watch(moodEntriesProvider);
     final filter = ref.watch(journalFilterProvider);
 
@@ -36,6 +52,36 @@ class MoodJournalScreen extends ConsumerWidget {
     final entries =
         allEntries.where(filter.matches).toList(growable: false);
 
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabController,
+          labelColor: Colors.black87,
+          unselectedLabelColor: Colors.black38,
+          indicatorColor: const Color(0xFFE6A817),
+          indicatorWeight: 3,
+          indicatorSize: TabBarIndicatorSize.label,
+          labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+          tabs: const [
+            Tab(text: 'Entries'),
+            Tab(text: 'Stats'),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildEntriesTab(entries),
+              const _StatsTab(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Pure entry browsing — filter bar plus the entries grouped by day.
+  Widget _buildEntriesTab(List<MoodEntry> entries) {
     if (entries.isEmpty) {
       return Column(
         children: [
@@ -90,36 +136,8 @@ class MoodJournalScreen extends ConsumerWidget {
             child: JournalFilterBar(),
           ),
         ),
-        // Weekly recap pinned at the top (only shown when the week has data).
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: WeeklyRecapCard(),
-          ),
-        ),
-        // Personal pattern insights (shown only when there's enough data).
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: TriggerInsightsCard(),
-          ),
-        ),
-        // Mood recovery patterns (mood -> next mood transitions).
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: MoodRecoveryCard(),
-          ),
-        ),
-        // All-time highlights (longest streak, happiest days).
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: HighlightsCard(),
-          ),
-        ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, i) {
@@ -152,6 +170,32 @@ class MoodJournalScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The analytics view: trend chart plus the insight cards.
+class _StatsTab extends ConsumerWidget {
+  const _StatsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          const MoodTrendChart(),
+          const SizedBox(height: 16),
+          const WeeklyRecapCard(),
+          const SizedBox(height: 16),
+          const TriggerInsightsCard(),
+          const SizedBox(height: 16),
+          const MoodRecoveryCard(),
+          const SizedBox(height: 16),
+          const HighlightsCard(),
+          const SizedBox(height: 16),
+        ],
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
 import 'package:moodiary/widgets/mood_logging_sheet.dart';
+import 'package:moodiary/widgets/week_mood_strip.dart';
 
 Future<void> _logMood(WidgetTester tester,
     {String note = '',
@@ -255,8 +256,10 @@ void main() {
     // Log a mood so highlights have data.
     await _logMood(tester, note: 'Highlight test', withTrigger: true);
 
-    // Switch to the Journal tab.
+    // Switch to the Journal tab, then the Stats sub-tab.
     await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
 
     // The highlights card should appear with its heading.
@@ -310,8 +313,10 @@ void main() {
       await _logMood(tester, note: 'Recov $i', withTrigger: true);
     }
 
-    // Switch to the Journal tab.
+    // Switch to the Journal tab, then the Stats sub-tab.
     await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
 
     // The recovery card should appear with its heading.
@@ -331,8 +336,10 @@ void main() {
     await _logMood(tester, note: 'Rough one', mood: Mood.awful);
     await _logMood(tester, note: 'Rough two', mood: Mood.awful);
 
-    // Switch to the Journal tab.
+    // Switch to the Journal tab, then the Stats sub-tab.
     await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
 
     // The insights card should surface the Sleep pattern.
@@ -349,8 +356,10 @@ void main() {
     // Log a mood with a trigger so the recap has data to show.
     await _logMood(tester, note: 'Recap test', withTrigger: true);
 
-    // Switch to the Journal tab.
+    // Switch to the Journal tab, then the Stats sub-tab.
     await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
 
     // The recap card should appear with the week summary.
@@ -358,5 +367,51 @@ void main() {
     expect(find.textContaining('moods logged'), findsOneWidget);
     // The trigger we tagged should surface in the recap.
     expect(find.text('Most logged trigger: Sleep'), findsOneWidget);
+  });
+
+  testWidgets('shows the 7-day mood strip on the timeline tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    // Log a mood so today's cell has color.
+    await _logMood(tester, note: 'Strip test');
+
+    // Switch to the Timeline tab.
+    await tester.tap(find.text('Timeline'));
+    await tester.pumpAndSettle();
+
+    // The strip should render with its heading and today's mood.
+    expect(find.text('This week'), findsOneWidget);
+    expect(find.byType(WeekMoodStrip), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Tooltip && widget.message.contains('Happy'),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('shows the mood trend chart on the stats tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    // Log a single mood (only one day of data).
+    await _logMood(tester, note: 'Trend test');
+
+    // Switch to the Journal tab, then the Stats sub-tab.
+    await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
+    await tester.pumpAndSettle();
+
+    // The chart renders its heading and the not-enough-data message.
+    expect(find.text('Mood trend'), findsOneWidget);
+    expect(
+      find.text(
+          'Log moods on at least two different days to see your trend.'),
+      findsOneWidget,
+    );
   });
 }

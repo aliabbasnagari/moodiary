@@ -8,6 +8,7 @@ import '../widgets/mood_forecast_card.dart';
 import '../widgets/mood_nudge_banner.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
+import '../widgets/week_mood_strip.dart';
 import 'mood_journal_screen.dart';
 
 class MoodHomeScreen extends StatefulWidget {
@@ -136,12 +137,19 @@ class _MoodHomeScreenState extends State<MoodHomeScreen>
   }
 
   Widget _buildTimelineTab() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: const MoodTimeline(
-          emptyHint: 'Log a mood from the Log tab to see it here',
-        ),
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: 24),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: WeekMoodStrip(),
+          ),
+          const SizedBox(height: 12),
+          const MoodTimeline(
+            emptyHint: 'Log a mood from the Log tab to see it here',
+          ),
+        ],
       ),
     );
   }
