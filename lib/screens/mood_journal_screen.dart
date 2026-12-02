@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../models/mood.dart';
 import '../state/journal_filter_provider.dart';
 import '../state/mood_entries_provider.dart';
+import '../widgets/app_card.dart';
 import '../widgets/highlights_card.dart';
 import '../widgets/journal_filter_bar.dart';
 import '../widgets/mood_entry_edit_dialog.dart';
@@ -42,9 +43,10 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
       return Center(
         child: Text(
           'No moods logged yet.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.black54),
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: context.onSurfaceMuted),
         ),
       );
     }
@@ -54,11 +56,11 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
 
     return Column(
       children: [
-        TabBar(
-          controller: _tabController,
-          labelColor: Colors.black87,
-          unselectedLabelColor: Colors.black38,
-          indicatorColor: const Color(0xFFE6A817),
+         TabBar(
+           controller: _tabController,
+           labelColor: context.onSurface,
+           unselectedLabelColor: context.onSurfaceFaint,
+           indicatorColor: const Color(0xFFE6A817),
           indicatorWeight: 3,
           indicatorSize: TabBarIndicatorSize.label,
           labelStyle: const TextStyle(fontWeight: FontWeight.w600),
@@ -97,14 +99,14 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.filter_alt_off,
-                      size: 36, color: Colors.black38),
+                      size: 36, color: context.onSurfaceFaint),
                   const SizedBox(height: 8),
                   Text(
                     'No entries match your filters.',
-                    style:
-                        Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.black54,
-                            ),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: context.onSurfaceMuted),
                   ),
                 ],
               ),
@@ -210,11 +212,19 @@ class _JournalEntryCard extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: entry.mood.color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: entry.mood.color, width: 2),
-      ),
+       decoration: BoxDecoration(
+         color: context.cardSurface,
+         gradient: LinearGradient(
+           begin: Alignment.topLeft,
+           end: Alignment.bottomRight,
+           colors: [
+             entry.mood.color.withValues(alpha: 0.1),
+             entry.mood.color.withValues(alpha: 0.1),
+           ],
+         ),
+         borderRadius: BorderRadius.circular(12),
+         border: Border.all(color: entry.mood.color, width: 2),
+       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -238,12 +248,13 @@ class _JournalEntryCard extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 4),
-                Text(
-                  DateFormat.jm().format(entry.loggedAt),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: Colors.black54),
-                ),
+                 Text(
+                   DateFormat.jm().format(entry.loggedAt),
+                   style: Theme.of(context)
+                       .textTheme
+                       .bodySmall
+                       ?.copyWith(color: context.onSurfaceMuted),
+                 ),
               ],
             ),
           ),
@@ -357,7 +368,7 @@ class _CardActionButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
-        child: Icon(icon, size: 18, color: Colors.black54),
+        child: Icon(icon, size: 18, color: context.onSurfaceMuted),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
+import 'app_card.dart';
 
 /// Dialog for editing an existing mood entry.
 ///
@@ -77,7 +78,7 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: context.faintTint,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(widget.entry.promptResponse!),
@@ -107,12 +108,12 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
                       backgroundColor: _selectedTriggers.contains(trigger)
                           ? trigger.color
                           : trigger.color.withValues(alpha: 0.1),
-                      labelStyle: TextStyle(
-                        color: _selectedTriggers.contains(trigger)
-                            ? Colors.white
-                            : Colors.black87,
-                        fontSize: 12,
-                      ),
+                       labelStyle: TextStyle(
+                         color: _selectedTriggers.contains(trigger)
+                             ? Colors.white
+                             : context.onSurface,
+                         fontSize: 12,
+                       ),
                       side: BorderSide(color: trigger.color, width: 1),
                       onPressed: () {
                         setState(() {

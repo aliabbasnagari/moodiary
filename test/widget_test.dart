@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:moodiary/main.dart';
 import 'package:moodiary/models/mood.dart';
+import 'package:moodiary/screens/mood_home_screen.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
 import 'package:moodiary/widgets/mood_logging_sheet.dart';
+import 'package:moodiary/widgets/mood_timeline.dart';
+import 'package:moodiary/widgets/today_card.dart';
 import 'package:moodiary/widgets/week_mood_strip.dart';
 
 Future<void> _logMood(WidgetTester tester,
@@ -51,7 +54,12 @@ void main() {
 
     await _logMood(tester);
 
-    expect(find.text('Today'), findsOneWidget);
+    // "Today" also appears in the TodayCard header, so scope this to the
+    // timeline card itself.
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline), matching: find.text('Today')),
+        findsOneWidget);
   });
 
   testWidgets('logs a mood with a note and displays it in timeline',
@@ -63,7 +71,10 @@ void main() {
 
     // Verify the note is displayed in the timeline card
     expect(find.text('Had a great day!'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline), matching: find.text('Today')),
+        findsOneWidget);
   });
 
   testWidgets('logs a mood with triggers and shows them in timeline',
@@ -75,7 +86,10 @@ void main() {
 
     // Verify the trigger is displayed in the timeline card
     expect(find.text('Sleep'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline), matching: find.text('Today')),
+        findsOneWidget);
   });
 
   testWidgets('edits a logged entry via the timeline',
@@ -413,5 +427,55 @@ void main() {
           'Log moods on at least two different days to see your trend.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows what was logged today in the TodayCard',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    // Before logging, the card invites the user to log.
+    expect(
+      find.descendant(
+        of: find.byType(TodayCard),
+        matching: find.text('Not logged yet — tap a face below.'),
+      ),
+      findsOneWidget,
+    );
+
+    // After logging, the card shows the mood label and a "Logged at" line.
+    await _logMood(tester);
+    expect(
+      find.descendant(
+        of: find.byType(TodayCard),
+        matching: find.text('Happy'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(TodayCard),
+        matching: find.textContaining('Logged at'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('toggles dark mode from the app bar', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    final homeContext = tester.element(find.byType(MoodHomeScreen));
+    expect(Theme.of(homeContext).brightness, Brightness.light);
+
+    // Flip to dark.
+    await tester.tap(find.byTooltip('Toggle dark mode'));
+    await tester.pumpAndSettle();
+    expect(Theme.of(homeContext).brightness, Brightness.dark);
+
+    // Flip back to light.
+    await tester.tap(find.byTooltip('Toggle dark mode'));
+    await tester.pumpAndSettle();
+    expect(Theme.of(homeContext).brightness, Brightness.light);
   });
 }

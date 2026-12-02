@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/journal_filter_provider.dart';
+import 'app_card.dart';
 
 /// A bar of filters + a search field for the journal.
 class JournalFilterBar extends ConsumerWidget {
@@ -111,9 +112,9 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     return Container(
       margin: const EdgeInsets.only(bottom: 0),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.7),
+        color: context.cardSurface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.black12),
+        border: Border.all(color: context.hairline),
       ),
       child: TextField(
         controller: _controller,
@@ -154,7 +155,7 @@ class _FilterChip extends StatelessWidget {
       selectedColor: color.withValues(alpha: 0.35),
       side: BorderSide(color: color, width: 1),
       labelStyle: TextStyle(
-        color: selected ? Colors.white : Colors.black87,
+        color: selected ? Colors.white : context.onSurface,
         fontSize: 12,
       ),
       onSelected: onToggled,
@@ -167,11 +168,11 @@ class _VerticalDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
+    return SizedBox(
       width: 2,
       height: 16,
       child: DecoratedBox(
-        decoration: BoxDecoration(color: Colors.black12),
+        decoration: BoxDecoration(color: context.hairline),
       ),
     );
   }

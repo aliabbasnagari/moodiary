@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/mood.dart';
 import '../state/recovery_provider.dart';
+import 'app_card.dart';
 
 /// A card showing mood recovery patterns (mood -> next mood transitions).
 class MoodRecoveryCard extends ConsumerWidget {
@@ -13,22 +14,17 @@ class MoodRecoveryCard extends ConsumerWidget {
     final result = ref.watch(recoveryProvider);
 
     if (!result.enoughData) {
-      return Container(
+      return AppCard(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black12),
-        ),
         child: Row(
           children: [
-            const Icon(Icons.swap_horiz, color: Colors.black54),
+            Icon(Icons.swap_horiz, color: context.onSurfaceMuted),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Keep logging — I\'ll learn how your moods flow from one to the next.',
-                style: TextStyle(color: Colors.black54),
+                style: TextStyle(color: context.onSurfaceMuted),
               ),
             ),
           ],
@@ -58,10 +54,10 @@ class MoodRecoveryCard extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(
           'How your mood usually flows from one day to the next.',
-          style:
-              Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.black54,
-                  ),
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: context.onSurfaceMuted),
         ),
         const SizedBox(height: 12),
         // Transition grid: rows = "from" moods, cols = "to" moods.
@@ -90,7 +86,7 @@ class _TransitionGrid extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.02),
+        color: context.faintTint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -166,7 +162,7 @@ class _Cell extends StatelessWidget {
           probability > 0 ? '${(probability * 100).toStringAsFixed(0)}%' : '',
           style: TextStyle(
             fontSize: 10,
-            color: intensity > 0.5 ? Colors.white : Colors.black87,
+            color: intensity > 0.5 ? Colors.white : context.onSurface,
             fontWeight: intensity > 0.5 ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
@@ -194,7 +190,15 @@ class _TransitionTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
+        color: context.cardSurface,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.12),
+            accent.withValues(alpha: 0.03),
+          ],
+        ),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: accent.withValues(alpha: 0.4)),
       ),
@@ -202,7 +206,7 @@ class _TransitionTile extends StatelessWidget {
         children: [
           _MiniMood(mood: from),
           const SizedBox(width: 8),
-          const Icon(Icons.arrow_forward, size: 16, color: Colors.black54),
+          Icon(Icons.arrow_forward, size: 16, color: context.onSurfaceMuted),
           const SizedBox(width: 8),
           _MiniMood(mood: to),
           const SizedBox(width: 12),
@@ -214,7 +218,7 @@ class _TransitionTile extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
-                  ?.copyWith(color: Colors.black87),
+                  ?.copyWith(color: context.onSurface),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

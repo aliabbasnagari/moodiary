@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/mood.dart';
 import '../state/weekly_recap_provider.dart';
+import 'app_card.dart';
 
 /// A card summarizing the user's last 7 days, with an export action.
 class WeeklyRecapCard extends ConsumerWidget {
@@ -19,21 +20,20 @@ class WeeklyRecapCard extends ConsumerWidget {
     final dominant = recap.dominantMood;
     final topTrigger = recap.topTrigger;
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFFFFF3D6),
-            const Color(0xFFFDF8F2),
-          ],
+      borderColor: const Color(0xFFFFC857),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFFFC857).withValues(alpha: 0.12),
+              const Color(0xFFFFC857).withValues(alpha: 0.03),
+            ],
+          ),
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFFC857), width: 1.5),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -109,7 +109,7 @@ class WeeklyRecapCard extends ConsumerWidget {
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
-                ?.copyWith(color: Colors.black54),
+                ?.copyWith(color: context.onSurfaceMuted),
           ),
           const SizedBox(height: 12),
           // Mood mix bar
@@ -136,6 +136,7 @@ class WeeklyRecapCard extends ConsumerWidget {
               ],
             ),
         ],
+        ),
       ),
     );
   }

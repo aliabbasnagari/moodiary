@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/goals_provider.dart';
+import 'app_card.dart';
 
 /// A gentle, dismissable banner that appears when the user hasn't logged today.
 class MoodNudgeBanner extends ConsumerWidget {
@@ -16,7 +17,7 @@ class MoodNudgeBanner extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E7),
+        color: context.cardSurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFFC857).withValues(alpha: 0.5)),
       ),

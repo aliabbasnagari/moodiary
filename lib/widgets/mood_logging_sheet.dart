@@ -5,6 +5,7 @@ import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
 import '../state/mood_prompts_provider.dart';
+import 'app_card.dart';
 import 'mood_face.dart';
 
 /// A single, well-organized bottom sheet for logging a mood.
@@ -76,7 +77,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
         builder: (context, scrollController) {
           return Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: SafeArea(
@@ -90,10 +91,10 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                     child: Container(
                       width: 40,
                       height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+                       decoration: BoxDecoration(
+                         color: context.onSurfaceFaint,
+                         borderRadius: BorderRadius.circular(2),
+                       ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -114,11 +115,11 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             Text(
-                              'Add as much or as little as you like.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: Colors.black54),
+                            'Add as much or as little as you like.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: context.onSurfaceMuted),
                             ),
                           ],
                         ),
@@ -155,10 +156,12 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                                           fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.swap_horiz,
-                                    size: 18, color: Colors.black54),
-                                tooltip: 'Another prompt',
+                               IconButton(
+                                 icon: Icon(
+                                     Icons.swap_horiz,
+                                     size: 18,
+                                     color: context.onSurfaceMuted),
+                                 tooltip: 'Another prompt',
                                 onPressed: () => setState(
                                   () => _promptIndex =
                                       (_promptIndex + 1) % widget.prompts.length,
@@ -180,14 +183,14 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  // Triggers.
-                  Text(
-                    'What played a part?',
-                    style:
-                        Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Colors.black54,
-                            ),
-                  ),
+                   // Triggers.
+                   Text(
+                     'What played a part?',
+                     style: Theme.of(context)
+                         .textTheme
+                         .labelLarge
+                         ?.copyWith(color: context.onSurfaceMuted),
+                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -206,12 +209,12 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                           backgroundColor: _selectedTriggers.contains(trigger)
                               ? trigger.color
                               : trigger.color.withValues(alpha: 0.1),
-                          labelStyle: TextStyle(
-                            color: _selectedTriggers.contains(trigger)
-                                ? Colors.white
-                                : Colors.black87,
-                            fontSize: 13,
-                          ),
+                           labelStyle: TextStyle(
+                             color: _selectedTriggers.contains(trigger)
+                                 ? Colors.white
+                                 : context.onSurface,
+                             fontSize: 13,
+                           ),
                           side: BorderSide(color: trigger.color),
                           onPressed: () {
                             setState(() {

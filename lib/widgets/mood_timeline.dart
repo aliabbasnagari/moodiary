@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
+import 'app_card.dart';
 import 'mood_entry_edit_dialog.dart';
 import 'mood_face.dart';
 
@@ -48,20 +49,22 @@ class MoodTimeline extends ConsumerWidget {
             Icon(
               Icons.note_add_outlined,
               size: 48,
-              color: Colors.black26,
+              color: context.onSurfaceFaint,
             ),
             const SizedBox(height: 12),
             Text(
               'No moods yet',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.black54,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: context.onSurfaceMuted),
             ),
             Text(
               hint,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.black45,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: context.onSurfaceFaint),
             ),
           ],
         ),
@@ -119,16 +122,17 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
               child: Container(
                 width: 160.0,
                 padding: const EdgeInsets.all(14.0),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      entry.mood.color.withValues(alpha: 0.15),
-                      entry.mood.color.withValues(alpha: 0.05),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
+                 decoration: BoxDecoration(
+                   color: context.cardSurface,
+                   gradient: LinearGradient(
+                     begin: Alignment.topLeft,
+                     end: Alignment.bottomRight,
+                     colors: [
+                       entry.mood.color.withValues(alpha: 0.15),
+                       entry.mood.color.withValues(alpha: 0.05),
+                     ],
+                   ),
+                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
                       color: entry.mood.color.withValues(alpha: 0.15),
@@ -172,21 +176,21 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                                 horizontal: 10,
                                 vertical: 4,
                               ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.05),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                entry.note!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: Colors.black87,
-                                    ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                               decoration: BoxDecoration(
+                                 color: context.faintTint,
+                                 borderRadius: BorderRadius.circular(8),
+                               ),
+                               child: Text(
+                                 entry.note!,
+                                 style: Theme.of(context)
+                                     .textTheme
+                                     .bodySmall
+                                     ?.copyWith(
+                                       color: context.onSurface,
+                                     ),
+                                 maxLines: 1,
+                                 overflow: TextOverflow.ellipsis,
+                               ),
                             ),
                           ),
                         Row(
@@ -215,12 +219,13 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          timeLabel,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: Colors.black54,
-                              ),
-                        ),
+                         Text(
+                           timeLabel,
+                           style: Theme.of(context)
+                               .textTheme
+                               .labelSmall
+                               ?.copyWith(color: context.onSurfaceMuted),
+                         ),
                          const SizedBox(height: 4),
                          Row(
                            mainAxisSize: MainAxisSize.min,
@@ -326,7 +331,7 @@ class _CardActionIcon extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
-        child: Icon(icon, size: 16, color: Colors.black54),
+        child: Icon(icon, size: 16, color: context.onSurfaceMuted),
       ),
     );
   }
@@ -353,7 +358,7 @@ class _TriggerChip extends StatelessWidget {
           Text(
             trigger.label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Colors.black87,
+                  color: context.onSurface,
                   fontSize: 10,
                 ),
           ),

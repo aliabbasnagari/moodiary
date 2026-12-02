@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../models/mood.dart';
 import '../state/mood_entries_provider.dart';
+import 'app_card.dart';
 
 /// A line chart of average mood per day over the last 14 or 30 days.
 ///
@@ -39,9 +40,9 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black12),
+        border: Border.all(color: context.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,12 +76,15 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: Colors.black54),
+                  ?.copyWith(color: context.onSurfaceMuted),
             )
           else
             CustomPaint(
               size: const Size.fromHeight(120),
-              painter: _TrendPainter(series),
+              painter: _TrendPainter(
+                series,
+                gridColor: context.hairline,
+              ),
             ),
           const SizedBox(height: 6),
           Row(
@@ -88,14 +92,14 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
               Text(
                 DateFormat('MMM d').format(rangeStart),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.black45,
+                      color: context.onSurfaceFaint,
                     ),
               ),
               const Spacer(),
               Text(
                 DateFormat('MMM d').format(now),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.black45,
+                      color: context.onSurfaceFaint,
                     ),
               ),
             ],
@@ -123,10 +127,13 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter(this.series);
+  _TrendPainter(this.series, {required this.gridColor});
 
   /// Valence per day (oldest -> newest); null means nothing logged that day.
   final List<double?> series;
+
+  /// Color of the faint horizontal grid lines.
+  final Color gridColor;
 
   static const Color _accent = Color(0xFFE6A817);
   static const double _left = 14;
@@ -149,7 +156,7 @@ class _TrendPainter extends CustomPainter {
 
     // Grid lines at each mood level, with a mood-colored dot as legend.
     final gridPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.06)
+      ..color = gridColor
       ..strokeWidth = 1;
     for (double level = 0; level <= 4; level++) {
       final y = yAt(level);
@@ -217,5 +224,6 @@ class _TrendPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrendPainter oldDelegate) => oldDelegate.series != series;
+  bool shouldRepaint(_TrendPainter oldDelegate) =>
+      oldDelegate.series != series || oldDelegate.gridColor != gridColor;
 }

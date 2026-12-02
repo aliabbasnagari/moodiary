@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../models/mood.dart';
 import '../state/highlights_provider.dart';
+import 'app_card.dart';
 
 /// A card celebrating the user's all-time highlights.
 class HighlightsCard extends ConsumerWidget {
@@ -19,21 +20,20 @@ class HighlightsCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFFFFF3D6),
-            const Color(0xFFFDF8F2),
-          ],
+      borderColor: const Color(0xFFFFC857),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFFFC857).withValues(alpha: 0.12),
+              const Color(0xFFFFC857).withValues(alpha: 0.03),
+            ],
+          ),
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFFC857), width: 1.5),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -54,7 +54,7 @@ class HighlightsCard extends ConsumerWidget {
                 style: Theme.of(context)
                     .textTheme
                     .labelSmall
-                    ?.copyWith(color: Colors.black54),
+                    ?.copyWith(color: context.onSurfaceMuted),
               ),
             ],
           ),
@@ -63,9 +63,20 @@ class HighlightsCard extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: highlights.longestStreak >= 3
-                  ? const Color(0xFFFFC857).withValues(alpha: 0.15)
-                  : Colors.orange.withValues(alpha: 0.1),
+              color: context.cardSurface,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: highlights.longestStreak >= 3
+                    ? [
+                        const Color(0xFFFFC857).withValues(alpha: 0.15),
+                        const Color(0xFFFFC857).withValues(alpha: 0.04),
+                      ]
+                    : [
+                        Colors.orange.withValues(alpha: 0.1),
+                        Colors.orange.withValues(alpha: 0.03),
+                      ],
+              ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: highlights.longestStreak >= 3
@@ -95,7 +106,7 @@ class HighlightsCard extends ConsumerWidget {
                         style: Theme.of(context)
                             .textTheme
                             .bodySmall
-                            ?.copyWith(color: Colors.black54),
+                            ?.copyWith(color: context.onSurfaceMuted),
                       ),
                     ],
                   ),
@@ -113,12 +124,13 @@ class HighlightsCard extends ConsumerWidget {
                     ),
           ),
           const SizedBox(height: 8),
-          for (final day in highlights.topDays)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: _TopDayTile(day: day),
-            ),
+            for (final day in highlights.topDays)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _TopDayTile(day: day),
+              ),
         ],
+        ),
       ),
     );
   }
@@ -144,7 +156,15 @@ class _TopDayTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.1),
+        color: context.cardSurface,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.12),
+            accent.withValues(alpha: 0.03),
+          ],
+        ),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: accent.withValues(alpha: 0.4)),
       ),
@@ -184,7 +204,7 @@ class _TopDayTile extends StatelessWidget {
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
-                      ?.copyWith(color: Colors.black54),
+                      ?.copyWith(color: context.onSurfaceMuted),
                 ),
               ],
             ),

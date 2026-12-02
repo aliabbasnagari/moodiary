@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/goal.dart';
 import '../state/goals_provider.dart';
+import 'app_card.dart';
 
 /// A compact card showing today's progress toward the user's logging goal.
 ///
@@ -36,7 +37,7 @@ class GoalProgressCard extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: context.cardSurface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: color.withValues(alpha: 0.5)),
             ),
@@ -59,9 +60,10 @@ class GoalProgressCard extends ConsumerWidget {
                     children: [
                       Text(
                         isDaily ? 'Daily goal' : 'Weekly goal',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Colors.black54,
-                            ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelSmall
+                            ?.copyWith(color: context.onSurfaceMuted),
                       ),
                       Text(
                         done
@@ -79,12 +81,16 @@ class GoalProgressCard extends ConsumerWidget {
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall
-                            ?.copyWith(color: Colors.black54),
+                            ?.copyWith(color: context.onSurfaceMuted),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, size: 20, color: Colors.black45),
+                 Icon(
+                   Icons.chevron_right,
+                   size: 20,
+                   color: context.onSurfaceFaint,
+                 ),
               ],
             ),
           ),

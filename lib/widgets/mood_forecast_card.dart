@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/mood_forecast_provider.dart';
+import 'app_card.dart';
 
 /// A card that forecasts today's mood from recent patterns.
 class MoodForecastCard extends ConsumerWidget {
@@ -14,17 +15,12 @@ class MoodForecastCard extends ConsumerWidget {
     final forecast = ref.watch(moodForecastProvider);
 
     if (forecast.confidence == 0) {
-      return Container(
+      return AppCard(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.black12),
-        ),
         child: Row(
           children: [
-            const Icon(Icons.insights_outlined, color: Colors.black54),
+            Icon(Icons.insights_outlined, color: context.onSurfaceMuted),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -38,19 +34,19 @@ class MoodForecastCard extends ConsumerWidget {
                             ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    forecast.reason,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Colors.black54),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
+                   Text(
+                     forecast.reason,
+                     style: Theme.of(context)
+                         .textTheme
+                         .bodySmall
+                         ?.copyWith(color: context.onSurfaceMuted),
+                   ),
+                 ],
+               ),
+             ),
+           ],
+         ),
+       );
     }
 
     final color = _colorFor(forecast.score);
@@ -59,6 +55,7 @@ class MoodForecastCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
+        color: context.cardSurface,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -88,9 +85,10 @@ class MoodForecastCard extends ConsumerWidget {
               children: [
                 Text(
                   'Today\'s forecast',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.black54,
-                      ),
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: context.onSurfaceMuted),
                 ),
                 Text(
                   forecast.label,
@@ -119,13 +117,13 @@ class MoodForecastCard extends ConsumerWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            f.detail,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(color: Colors.black87),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          f.detail,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(color: context.onSurface),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -134,9 +132,10 @@ class MoodForecastCard extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${(forecast.confidence * 100).toStringAsFixed(0)}% confidence',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.black54,
-                      ),
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelSmall
+                      ?.copyWith(color: context.onSurfaceMuted),
                 ),
               ],
             ),

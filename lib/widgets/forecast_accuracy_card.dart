@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/forecast_snapshot.dart';
 import '../state/forecast_accuracy_provider.dart';
+import 'app_card.dart';
 
 /// A card showing how accurate the app's forecasts have been.
 class ForecastAccuracyCard extends ConsumerWidget {
@@ -15,22 +16,17 @@ class ForecastAccuracyCard extends ConsumerWidget {
     final snapshots = ref.watch(forecastAccuracyProvider);
 
     if (snapshots.isEmpty) {
-      return Container(
+      return AppCard(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.black12),
-        ),
         child: Row(
           children: [
-            const Icon(Icons.track_changes, color: Colors.black54),
+            Icon(Icons.track_changes, color: context.onSurfaceMuted),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
                 'I\'ll start tracking forecast accuracy as you log moods.',
-                style: TextStyle(color: Colors.black54),
+                style: TextStyle(color: context.onSurfaceMuted),
               ),
             ),
           ],
@@ -49,7 +45,15 @@ class ForecastAccuracyCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: context.cardSurface,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.12),
+            color.withValues(alpha: 0.03),
+          ],
+        ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
@@ -84,10 +88,10 @@ class ForecastAccuracyCard extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             'Based on ${snapshots.length} forecast${snapshots.length == 1 ? '' : 's'} · last $streak in a row correct',
-            style:
-                Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.black54,
-                    ),
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(color: context.onSurfaceMuted),
           ),
         ],
       ),
@@ -119,20 +123,21 @@ class _CalibrationStrip extends StatelessWidget {
             child: Tooltip(
               message: '${_day(s.day)}: ${s.predicted.label} → ${s.actual.label} '
                   '${s.hit ? '✓' : '✗'}',
-              child: Icon(
-                s.hit ? Icons.check_circle : Icons.cancel,
-                size: 16,
-                color: s.hit ? color : Colors.black26,
-              ),
+                child: Icon(
+                  s.hit ? Icons.check_circle : Icons.cancel,
+                  size: 16,
+                  color: s.hit ? color : context.onSurfaceFaint,
+                ),
             ),
           ),
         if (snapshots.length > 14) ...[
           const SizedBox(width: 2),
           Text(
             '+${snapshots.length - 14}',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Colors.black54,
-                ),
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(color: context.onSurfaceMuted),
           ),
         ],
       ],

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../models/mood.dart';
 import '../state/mood_entries_provider.dart';
+import 'app_card.dart';
 
 /// A horizontal strip of the last 7 days, colored by the moods logged on
 /// each day. Days with several moods show one band per mood (oldest on the
@@ -48,9 +49,10 @@ class WeekMoodStrip extends ConsumerWidget {
             Text(
               '${DateFormat('MMM d').format(days.first)} – '
               '${DateFormat('MMM d').format(days.last)}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.black45,
-                  ),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.onSurfaceFaint),
             ),
           ],
         ),
@@ -101,7 +103,7 @@ class _DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: isToday ? Colors.black87 : Colors.black54,
+          color: isToday ? context.onSurface : context.onSurfaceMuted,
           fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
         );
 
@@ -119,7 +121,7 @@ class _DayCell extends StatelessWidget {
               border: Border.all(
                 color: isToday
                     ? const Color(0xFFE6A817)
-                    : Colors.black.withValues(alpha: 0.08),
+                    : context.hairline,
                 width: isToday ? 2 : 1,
               ),
             ),
@@ -127,7 +129,7 @@ class _DayCell extends StatelessWidget {
               borderRadius: BorderRadius.circular(9),
               child: moods.isEmpty
                   ? Container(
-                      color: Colors.black.withValues(alpha: 0.03),
+                      color: context.faintTint,
                     )
                   : Row(
                       children: [
