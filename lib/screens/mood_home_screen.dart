@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../models/mood.dart';
+import '../models/mood_exporter.dart';
+import '../services/share_service.dart';
+import '../state/app_prefs.dart';
+import '../state/mood_entries_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
+import '../widgets/reveal.dart';
 import '../widgets/forecast_accuracy_card.dart';
 import '../widgets/goal_progress_card.dart';
 import '../widgets/mood_forecast_card.dart';
@@ -50,14 +56,21 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
         elevation: 0,
         actions: [
           IconButton(
+            tooltip: 'Export',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => _showExportDialog(context, ref),
+          ),
+          IconButton(
             tooltip: 'Toggle dark mode',
             icon: Icon(
               isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             ),
-            onPressed: () => ref
-                .read(themeModeProvider.notifier)
-                .state =
-                    isDark ? ThemeMode.light : ThemeMode.dark,
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              final next = isDark ? ThemeMode.light : ThemeMode.dark;
+              ref.read(themeModeProvider.notifier).state = next;
+              AppPrefs.saveThemeMode(next);
+            },
           ),
         ],
         bottom: TabBar(
@@ -114,44 +127,62 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 8),
-          Text(
-            _greeting,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(
-                    color: context.onSurfaceMuted,
-                    fontWeight: FontWeight.w500),
+          Reveal(
+            child: Text(
+              _greeting,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(
+                      color: context.onSurfaceMuted,
+                      fontWeight: FontWeight.w500),
+            ),
           ),
           const SizedBox(height: 16),
-          const TodayCard(),
-          const MoodNudgeBanner(),
-          Text(
-            'How are you feeling?',
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Tap a face to log it.',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: context.onSurfaceMuted),
+          const Reveal(index: 1, child: TodayCard()),
+          const Reveal(index: 2, child: MoodNudgeBanner()),
+          Reveal(
+            index: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'How are you feeling?',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Tap a face to log it.',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: context.onSurfaceMuted),
+                ),
+                const SizedBox(height: 24),
+                const MoodPicker(),
+              ],
+            ),
           ),
           const SizedBox(height: 24),
-          const MoodPicker(),
-          const SizedBox(height: 24),
-          const GoalProgressCard(),
-          const MoodForecastCard(),
-          const ForecastAccuracyCard(),
+          const Reveal(index: 4, child: GoalProgressCard()),
+          const Reveal(index: 5, child: MoodForecastCard()),
+          const Reveal(index: 6, child: ForecastAccuracyCard()),
           const SizedBox(height: 16),
-          Text(
-            'Recent moods',
-            style: Theme.of(context).textTheme.titleMedium,
+          Reveal(
+            index: 7,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Recent moods',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                const MoodTimeline(),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          const MoodTimeline(),
-          const SizedBox(height: 8),
         ],
       ),
     );
@@ -171,6 +202,145 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
             emptyHint: 'Log a mood from the Log tab to see it here',
           ),
         ],
+      ),
+    );
+  }
+
+  /// Opens a small dialog offering to share the diary as text or CSV.
+  void _showExportDialog(BuildContext context, WidgetRef ref) {
+    final entries = ref.read(moodEntriesProvider);
+    if (entries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Log a mood first — nothing to export yet.')),
+      );
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Export your diary'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ExportTile(
+                icon: Icons.description_outlined,
+                label: 'Share as text',
+                subtitle: 'A readable diary you can paste anywhere.',
+                onTap: () async {
+                  final messenger = ScaffoldMessenger.of(dialogContext);
+                  Navigator.pop(dialogContext);
+                  HapticFeedback.mediumImpact();
+                  final outcome = await ShareService.share(
+                    MoodExporter.diary(entries),
+                    title: 'Moodiary diary',
+                  );
+                  _reportExport(messenger, outcome);
+                },
+              ),
+              const SizedBox(height: 8),
+              _ExportTile(
+                icon: Icons.table_view_outlined,
+                label: 'Share as CSV',
+                subtitle: 'One row per entry, ready for a spreadsheet.',
+                onTap: () async {
+                  final messenger = ScaffoldMessenger.of(dialogContext);
+                  Navigator.pop(dialogContext);
+                  HapticFeedback.mediumImpact();
+                  final outcome = await ShareService.share(
+                    MoodExporter.csv(entries),
+                    title: 'Moodiary CSV',
+                  );
+                  _reportExport(messenger, outcome);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _reportExport(
+      ScaffoldMessengerState messenger, ShareOutcome outcome) {
+    switch (outcome) {
+      case ShareOutcome.shared:
+        // The system share sheet took over; no extra feedback needed.
+        break;
+      case ShareOutcome.copied:
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+              const SnackBar(content: Text('Copied to clipboard')));
+        break;
+      case ShareOutcome.failed:
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+              content: Text('Couldn\'t share on this device.')));
+        break;
+    }
+  }
+}
+
+/// A single tappable option inside the export dialog.
+class _ExportTile extends StatelessWidget {
+  const _ExportTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: context.faintTint,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: context.onSurfaceMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: context.onSurface)),
+                  Text(subtitle,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: context.onSurfaceMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

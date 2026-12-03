@@ -14,6 +14,7 @@ import '../widgets/mood_face.dart';
 import '../widgets/mood_recovery_card.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/trigger_insights_card.dart';
+import 'weekly_report_screen.dart';
 import '../widgets/weekly_recap_card.dart';
 
 class MoodJournalScreen extends ConsumerStatefulWidget {
@@ -186,6 +187,20 @@ class _StatsTab extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              icon: const Icon(Icons.insights_outlined),
+              label: const Text('View weekly report'),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const WeeklyReportScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           const MoodTrendChart(),
           const SizedBox(height: 16),
           const WeeklyRecapCard(),
@@ -333,6 +348,7 @@ class _JournalEntryCard extends ConsumerWidget {
       ),
     );
     if (confirmed == true) {
+      HapticFeedback.mediumImpact();
       final removed = entry;
       final notifier = ref.read(moodEntriesProvider.notifier);
       notifier.removeEntry(removed.id);
@@ -343,7 +359,10 @@ class _JournalEntryCard extends ConsumerWidget {
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () => notifier.addEntry(removed),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              notifier.addEntry(removed);
+            },
           ),
         ));
     }

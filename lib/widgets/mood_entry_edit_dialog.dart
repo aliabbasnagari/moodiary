@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/mood.dart';
@@ -114,12 +115,13 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
                              : context.onSurface,
                          fontSize: 12,
                        ),
-                      side: BorderSide(color: trigger.color, width: 1),
-                      onPressed: () {
-                        setState(() {
-                          if (_selectedTriggers.contains(trigger)) {
-                            _selectedTriggers.remove(trigger);
-                          } else {
+                       side: BorderSide(color: trigger.color, width: 1),
+                       onPressed: () {
+                         HapticFeedback.selectionClick();
+                         setState(() {
+                           if (_selectedTriggers.contains(trigger)) {
+                             _selectedTriggers.remove(trigger);
+                           } else {
                             _selectedTriggers.add(trigger);
                           }
                         });
@@ -143,41 +145,46 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
        actions: [
          TextButton(
            style: TextButton.styleFrom(foregroundColor: Colors.red),
-           onPressed: () {
-             final removed = widget.entry;
-             final notifier = ref.read(moodEntriesProvider.notifier);
-             final messenger = ScaffoldMessenger.of(context);
-             notifier.removeEntry(removed.id);
-             Navigator.pop(context);
-             messenger
-               ..hideCurrentSnackBar()
-               ..showSnackBar(SnackBar(
-                 content: const Text('Entry deleted'),
-                 duration: const Duration(seconds: 5),
-                 action: SnackBarAction(
-                   label: 'Undo',
-                   onPressed: () => notifier.addEntry(removed),
-                 ),
-               ));
-           },
-           child: const Text('Delete'),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              final removed = widget.entry;
+              final notifier = ref.read(moodEntriesProvider.notifier);
+              final messenger = ScaffoldMessenger.of(context);
+              notifier.removeEntry(removed.id);
+              Navigator.pop(context);
+              messenger
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(
+                  content: const Text('Entry deleted'),
+                  duration: const Duration(seconds: 5),
+                  action: SnackBarAction(
+                    label: 'Undo',
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      notifier.addEntry(removed);
+                    },
+                  ),
+                ));
+            },
+            child: const Text('Delete'),
          ),
          TextButton(
            onPressed: () => Navigator.pop(context),
            child: const Text('Cancel'),
          ),
-        FilledButton(
-          onPressed: () {
-            final updated = widget.entry.copyWith(
-              mood: _selectedMood,
-              note: _noteController.text.isEmpty ? null : _noteController.text,
-              triggers: _selectedTriggers.toList(),
-            );
-            ref.read(moodEntriesProvider.notifier).updateEntry(updated);
-            Navigator.pop(context);
-          },
-          child: const Text('Save'),
-        ),
+         FilledButton(
+           onPressed: () {
+             HapticFeedback.mediumImpact();
+             final updated = widget.entry.copyWith(
+               mood: _selectedMood,
+               note: _noteController.text.isEmpty ? null : _noteController.text,
+               triggers: _selectedTriggers.toList(),
+             );
+             ref.read(moodEntriesProvider.notifier).updateEntry(updated);
+             Navigator.pop(context);
+           },
+           child: const Text('Save'),
+         ),
       ],
     );
   }

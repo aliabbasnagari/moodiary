@@ -1,12 +1,30 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'screens/mood_home_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'state/app_prefs.dart';
+import 'state/onboarding_provider.dart';
 import 'state/theme_mode_provider.dart';
 
-void main() {
-  runApp(const ProviderScope(child: MoodiaryApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Hydrate before the first frame so the right theme and the right entry
+  // screen (onboarding vs. home) show immediately — no flicker.
+  final initialTheme = await AppPrefs.loadThemeMode();
+  final onboardingDone = await AppPrefs.loadOnboardingDone();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        themeModeProvider.overrideWith((ref) => initialTheme),
+        onboardingCompletedProvider.overrideWith((ref) => onboardingDone),
+      ],
+      child: const MoodiaryApp(),
+    ),
+  );
 }
 
 /// Warm gold seed for both light and dark themes.
@@ -33,6 +51,7 @@ class MoodiaryApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final onboardingDone = ref.watch(onboardingCompletedProvider);
     return MaterialApp(
       title: 'Moodiary',
       debugShowCheckedModeBanner: false,
@@ -40,7 +59,16 @@ class MoodiaryApp extends ConsumerWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-      home: const MoodHomeScreen(),
+      home: onboardingDone
+          ? const MoodHomeScreen()
+          : OnboardingScreen(
+              onDone: () {
+                // Flip the flag so the app rebuilds to the home screen, and
+                // persist it so it isn't shown again.
+                ref.read(onboardingCompletedProvider.notifier).state = true;
+                AppPrefs.saveOnboardingDone();
+              },
+            ),
     );
   }
 }
@@ -56,4 +84,3 @@ class AppScrollBehavior extends MaterialScrollBehavior {
         PointerDeviceKind.stylus,
       };
 }
-

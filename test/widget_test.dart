@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moodiary/main.dart';
 import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/screens/mood_home_screen.dart';
+import 'package:moodiary/state/onboarding_provider.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
 import 'package:moodiary/widgets/mood_logging_sheet.dart';
@@ -477,5 +478,83 @@ void main() {
     await tester.tap(find.byTooltip('Toggle dark mode'));
     await tester.pumpAndSettle();
     expect(Theme.of(homeContext).brightness, Brightness.light);
+  });
+
+  testWidgets('shows onboarding on first run and completes it',
+      (WidgetTester tester) async {
+    // Force the "not completed" state so the onboarding flow is shown.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          onboardingCompletedProvider.overrideWith((ref) => false),
+        ],
+        child: const MoodiaryApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Page one of the onboarding is visible.
+    expect(find.text('Track how you feel'), findsOneWidget);
+
+    // Advance to page two, then complete.
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add the context'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('See your patterns'), findsOneWidget);
+
+    await tester.tap(find.text('Start my diary'));
+    await tester.pumpAndSettle();
+
+    // The home screen is now showing.
+    expect(find.text('How are you feeling?'), findsOneWidget);
+  });
+
+  testWidgets('offers to export the diary from the app bar',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    // With no entries yet, exporting is politely declined.
+    await tester.tap(find.byTooltip('Export'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log a mood first — nothing to export yet.'),
+        findsOneWidget);
+
+    // Log something, then open the export dialog.
+    await _logMood(tester, note: 'Export me');
+    await tester.tap(find.byTooltip('Export'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export your diary'), findsOneWidget);
+
+    // Choosing CSV closes the dialog.
+    await tester.tap(find.text('Share as CSV'));
+    await tester.pumpAndSettle();
+    expect(find.text('Export your diary'), findsNothing);
+  });
+
+  testWidgets('opens the weekly report from the stats tab',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'Weekly report test', withTrigger: true);
+
+    // Journal -> Stats.
+    await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stats'));
+    await tester.pumpAndSettle();
+
+    // Open the report.
+    await tester.tap(find.text('View weekly report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your week'), findsOneWidget);
+    expect(find.text('Mood mix'), findsOneWidget);
+
+    // Share action is present on the report.
+    expect(find.byTooltip('Share this week'), findsOneWidget);
   });
 }

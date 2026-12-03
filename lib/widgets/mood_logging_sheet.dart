@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/mood.dart';
@@ -41,6 +42,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
   }
 
   void _save() {
+    HapticFeedback.mediumImpact();
     ref.read(moodEntriesProvider.notifier).log(
           widget.mood,
           _noteController.text,
@@ -217,6 +219,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                            ),
                           side: BorderSide(color: trigger.color),
                           onPressed: () {
+                            HapticFeedback.selectionClick();
                             setState(() {
                               if (_selectedTriggers.contains(trigger)) {
                                 _selectedTriggers.remove(trigger);

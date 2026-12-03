@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -9,11 +11,37 @@ import 'mood_face.dart';
 
 /// The focal card for the Log tab: what the user logged today (or a gentle
 /// reminder that nothing is logged yet).
-class TodayCard extends ConsumerWidget {
+///
+/// When a new mood is logged for today, the face gives a little "pop" to
+/// acknowledge the update.
+class TodayCard extends ConsumerStatefulWidget {
   const TodayCard({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayCard> createState() => _TodayCardState();
+}
+
+class _TodayCardState extends ConsumerState<TodayCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pop;
+  String? _lastEntryId;
+  bool _firstBuild = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _pop = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final entries = ref.watch(moodEntriesProvider);
     final now = DateTime.now();
 
@@ -22,6 +50,14 @@ class TodayCard extends ConsumerWidget {
         if (_isSameDay(entry.loggedAt, now)) entry,
     ]..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
     final latest = todays.isEmpty ? null : todays.first;
+
+    // Pulse when the "latest today" entry changes to a new one.
+    final id = latest?.id;
+    if (!_firstBuild && id != null && id != _lastEntryId) {
+      _pop.forward(from: 0);
+    }
+    _firstBuild = false;
+    _lastEntryId = id;
 
     return AppCard(
       margin: const EdgeInsets.only(bottom: 16),
@@ -62,7 +98,17 @@ class TodayCard extends ConsumerWidget {
           else ...[
             Row(
               children: [
-                MoodFace(mood: latest.mood, size: 44),
+                AnimatedBuilder(
+                  animation: _pop,
+                  builder: (context, child) {
+                    final t = _pop.value;
+                    return Transform.scale(
+                      scale: 1 + 0.12 * math.sin(math.pi * t),
+                      child: child,
+                    );
+                  },
+                  child: MoodFace(mood: latest.mood, size: 44),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -70,16 +116,18 @@ class TodayCard extends ConsumerWidget {
                     children: [
                       Text(
                         latest.mood.label,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Logged at ${DateFormat.jm().format(latest.loggedAt)}',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: context.onSurfaceFaint,
-                            ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .labelSmall
+                            ?.copyWith(color: context.onSurfaceFaint),
                       ),
                     ],
                   ),

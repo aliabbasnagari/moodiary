@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -286,6 +287,7 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
       ),
     );
     if (confirmed == true && mounted) {
+      HapticFeedback.mediumImpact();
       final removed = widget.entry;
       final notifier = ref.read(moodEntriesProvider.notifier);
       notifier.removeEntry(removed.id);
@@ -296,7 +298,10 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () => notifier.addEntry(removed),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              notifier.addEntry(removed);
+            },
           ),
         ));
     }
