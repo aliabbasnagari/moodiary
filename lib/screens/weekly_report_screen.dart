@@ -187,8 +187,8 @@ class _HeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '${DateFormat.MMM_d().format(rangeStart)} – '
-            '${DateFormat.MMM_d().format(rangeEnd)}',
+            '${DateFormat('MMM d').format(rangeStart)} – '
+            '${DateFormat('MMM d').format(rangeEnd)}',
             style:
                 Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: context.onSurfaceMuted),

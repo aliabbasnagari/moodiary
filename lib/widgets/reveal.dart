@@ -40,12 +40,13 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     final total = widget.stagger * widget.index + widget.duration;
+    // Fraction of the timeline where this card's reveal begins (0..1).
     final start =
         (widget.stagger * widget.index).inMicroseconds / total.inMicroseconds;
     _controller = AnimationController(vsync: this, duration: total);
     _progress = CurvedAnimation(
       parent: _controller,
-      curve: Interval(start.clamp(0.0, 0.999), 1.0, Curves.easeOut),
+      curve: Interval(start, 1.0, curve: Curves.easeOut),
     );
     _controller.forward();
   }

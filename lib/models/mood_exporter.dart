@@ -55,7 +55,7 @@ abstract final class MoodExporter {
     buffer.writeln(String.fromCharCode(0x2500) * 24);
     for (final entry in entries) {
       buffer.writeln(
-          '${DateFormat.EEE_MMM_d().format(entry.loggedAt)} · ${entry.mood.label}');
+          '${DateFormat('EEE, MMM d').format(entry.loggedAt)} · ${entry.mood.label}');
       if (entry.note != null && entry.note!.isNotEmpty) {
         buffer.writeln('    "${entry.note}"');
       }
@@ -100,8 +100,8 @@ abstract final class MoodExporter {
 
     final buffer = StringBuffer();
     buffer.writeln('Moodiary — last $days days');
-    buffer.writeln('${DateFormat.MMM_d().format(start)} to '
-        '${DateFormat.MMM_d().format(now)}');
+    buffer.writeln('${DateFormat('MMM d').format(start)} to '
+        '${DateFormat('MMM d').format(now)}');
     buffer.writeln();
     buffer.writeln('Moods: ${recent.length} logged');
     for (final mood in Mood.values) {

@@ -13,8 +13,7 @@ abstract final class ShareService {
   static Future<ShareOutcome> share(String text, {String? title}) async {
     if (text.trim().isEmpty) return ShareOutcome.failed;
     try {
-      final result =
-          await SharePlus.instance.share(ShareParams(text: text, title: title));
+      final result = await Share.share(text, subject: title);
       if (result.status == ShareResultStatus.success) {
         return ShareOutcome.shared;
       }

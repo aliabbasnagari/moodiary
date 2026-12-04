@@ -401,7 +401,8 @@ void main() {
     expect(find.byType(WeekMoodStrip), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is Tooltip && widget.message.contains('Happy'),
+        (widget) =>
+            widget is Tooltip && (widget.message ?? '').contains('Happy'),
       ),
       findsWidgets,
     );

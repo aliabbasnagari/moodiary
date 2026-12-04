@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../models/mood.dart';
 import '../models/mood_exporter.dart';
 import '../services/share_service.dart';
 import '../state/app_prefs.dart';
