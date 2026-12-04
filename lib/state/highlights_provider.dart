@@ -65,7 +65,6 @@ Highlights _compute(List<MoodEntry> entries) {
   final totalDaysLogged = days.length;
 
   // Longest streak.
-  final daySet = days.toSet();
   int longest = 0;
   int streak = 0;
   DateTime? cursor;
@@ -74,7 +73,7 @@ Highlights _compute(List<MoodEntry> entries) {
     final d = DateTime(int.parse(parts[0]), int.parse(parts[1]),
         int.parse(parts[2]));
     if (cursor != null) {
-      final diff = cursor!.difference(d).inDays;
+      final diff = cursor.difference(d).inDays;
       if (diff == 1) {
         streak++;
       } else {

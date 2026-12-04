@@ -23,7 +23,7 @@ class MoodTimeline extends ConsumerWidget {
     final entries = ref.watch(recentMoodEntriesProvider);
 
     if (entries.isEmpty) {
-      return _EmptyState(context, hint: emptyHint);
+      return _emptyState(context, hint: emptyHint);
     }
 
     return SizedBox(
@@ -40,7 +40,7 @@ class MoodTimeline extends ConsumerWidget {
     );
   }
 
-  Widget _EmptyState(BuildContext context, {required String hint}) {
+  Widget _emptyState(BuildContext context, {required String hint}) {
     return SizedBox(
       height: 160,
       child: Center(
@@ -286,7 +286,7 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
         ],
       ),
     );
-    if (confirmed == true && mounted) {
+    if (confirmed == true && context.mounted) {
       HapticFeedback.mediumImpact();
       final removed = widget.entry;
       final notifier = ref.read(moodEntriesProvider.notifier);

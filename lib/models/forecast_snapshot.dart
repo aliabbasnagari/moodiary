@@ -42,12 +42,14 @@ class ForecastSnapshot {
   String encode() => jsonEncode(toJson());
 
   factory ForecastSnapshot.decode(String? raw) {
-    if (raw == null || raw.isEmpty) return const ForecastSnapshot(
-          day: '',
-          predicted: Mood.neutral,
-          actual: Mood.neutral,
-          hit: false,
-        );
+    if (raw == null || raw.isEmpty) {
+      return const ForecastSnapshot(
+        day: '',
+        predicted: Mood.neutral,
+        actual: Mood.neutral,
+        hit: false,
+      );
+    }
     try {
       return ForecastSnapshot.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } on Exception {

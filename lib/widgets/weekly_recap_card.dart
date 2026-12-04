@@ -158,7 +158,9 @@ class WeeklyRecapCard extends ConsumerWidget {
       await Share.share(recap.toText(), subject: 'Moodiary Weekly Recap');
     } catch (_) {
       // Fall back to copy if the share sheet is unavailable.
-      await _copy(recap, context);
+      if (context.mounted) {
+        await _copy(recap, context);
+      }
     }
   }
 }
@@ -289,7 +291,7 @@ extension on WeeklyRecap {
   String toText() {
     final buffer = StringBuffer();
     buffer.writeln('Moodiary — Weekly Recap');
-    buffer.writeln('Last 7 days · ${entryCount} moods');
+    buffer.writeln('Last 7 days · $entryCount moods');
     if (dominantMood != null) {
       buffer.writeln('Mostly: ${dominantMood!.label}');
     }

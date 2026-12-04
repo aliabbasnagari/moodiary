@@ -7,7 +7,6 @@ import '../models/goal.dart';
 import 'mood_entries_provider.dart';
 
 const _kGoalKey = 'mood_goal_v1';
-const _kNudgeDismissed = 'nudge_dismissed_v1';
 
 /// The current goal setting, persisted across restarts.
 class GoalsNotifier extends StateNotifier<Goal> {

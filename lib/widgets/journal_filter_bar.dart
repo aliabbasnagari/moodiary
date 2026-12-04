@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/mood.dart';
-import '../models/trigger.dart';
 import '../state/journal_filter_provider.dart';
 import 'app_card.dart';
 

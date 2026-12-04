@@ -87,7 +87,7 @@ class WeeklyRecap {
       counts[m] = 0;
     }
     for (final e in inWeek) {
-      counts.update(e.mood, (v) => v! + 1);
+      counts.update(e.mood, (v) => v + 1);
     }
 
     Mood? dominant;
@@ -125,7 +125,7 @@ class WeeklyRecap {
     final triggerCounts = <Trigger, int>{};
     for (final e in inWeek) {
       for (final t in e.triggers) {
-        triggerCounts.update(t, (v) => v! + 1, ifAbsent: () => 1);
+        triggerCounts.update(t, (v) => v + 1, ifAbsent: () => 1);
       }
     }
     Trigger? topTrigger;

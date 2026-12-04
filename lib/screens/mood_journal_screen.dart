@@ -347,7 +347,7 @@ class _JournalEntryCard extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       HapticFeedback.mediumImpact();
       final removed = entry;
       final notifier = ref.read(moodEntriesProvider.notifier);

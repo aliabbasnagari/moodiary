@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/mood.dart';
 import '../state/insights_provider.dart';
 import 'app_card.dart';
 
@@ -71,8 +70,6 @@ class _InsightTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final trigger = insight.trigger;
     final accent = trigger.color;
-    final positive = insight.highlightedMood != null &&
-        [Mood.happy, Mood.good].contains(insight.highlightedMood);
 
     return Container(
       padding: const EdgeInsets.all(12),

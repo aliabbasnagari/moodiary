@@ -102,7 +102,7 @@ MoodForecast _build(List<MoodEntry> entries) {
     triggerSignal =
         _normalized((taggedAvg - overallAvg).clamp(-2.0, 2.0) + 3.0);
     triggerDetail =
-        '${topTrigger!.label} days are ${(taggedAvg - overallAvg).abs().toStringAsFixed(1)} pts '
+        '${topTrigger.label} days are ${(taggedAvg - overallAvg).abs().toStringAsFixed(1)} pts '
         '${taggedAvg >= overallAvg ? 'above' : 'below'} your average';
   }
 
@@ -145,7 +145,7 @@ MoodForecast _build(List<MoodEntry> entries) {
   final factors = <Factor>[
     Factor('Recent mood', momentum, 'Based on your last ${recent.length} check-in${recent.length == 1 ? '' : 's'}'),
     if (topTrigger != null)
-      Factor(topTrigger!.label, triggerSignal, triggerDetail!),
+      Factor(topTrigger.label, triggerSignal, triggerDetail!),
     Factor('Time of day', timeOfDay, hour < 12 ? 'Morning tends to lift moods' : 'Evenings tend to dip'),
   ];
 

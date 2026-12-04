@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/forecast_snapshot.dart';
 import '../models/mood.dart';
-import 'mood_entries_provider.dart';
 
 const _kSnapshotsKey = 'forecast_snapshots_v1';
 const _kPendingKey = 'forecast_pending_v1';

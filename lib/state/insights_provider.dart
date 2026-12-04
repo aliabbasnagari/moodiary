@@ -83,7 +83,7 @@ InsightsResult _compute(List<MoodEntry> entries) {
     }
 
     final positive = diff > 0;
-    final moodWord = highlight != null ? highlight!.label : 'mood';
+    final moodWord = highlight != null ? highlight.label : 'mood';
     final headline = positive
         ? 'Days with ${trigger.label} lift your mood'
         : 'Days with ${trigger.label} drag your mood';

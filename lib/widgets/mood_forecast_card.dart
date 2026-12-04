@@ -206,7 +206,7 @@ class _GaugePainter extends CustomPainter {
     // Center percentage.
     final textPainter = TextPainter(
       text: TextSpan(
-        text: '${(value * 100).toStringAsFixed(0)}',
+        text: (value * 100).toStringAsFixed(0),
         style: TextStyle(
           color: color,
           fontSize: 18,
