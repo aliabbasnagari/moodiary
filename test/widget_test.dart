@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:moodiary/main.dart';
 import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/screens/mood_home_screen.dart';
+import 'package:moodiary/screens/mood_journal_screen.dart';
 import 'package:moodiary/state/onboarding_provider.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
@@ -557,5 +559,80 @@ void main() {
 
     // Share action is present on the report.
     expect(find.byTooltip('Share this week'), findsOneWidget);
+  });
+
+  testWidgets('deletes an entry from the journal tab and undoes it',
+      (WidgetTester tester) async {
+    // Keep HapticFeedback (SystemChannels.platform) from reaching the
+    // engine, so the confirm/undo paths run deterministically in tests.
+    final binaryMessenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    binaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (MethodCall call) async => null);
+    addTearDown(() {
+      binaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'Journal delete me');
+
+    // Switch to the Journal tab (Entries sub-tab is the default).
+    await tester.tap(find.text('Journal'));
+    await tester.pumpAndSettle();
+
+    // Delete from the journal card — scoped so it can't match the
+    // timeline's "Delete entry" tooltip if that page is still cached.
+    await tester.tap(find.descendant(
+        of: find.byType(MoodJournalScreen),
+        matching: find.byTooltip('Delete entry')));
+    await tester.pump();
+
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Journal delete me'), findsNothing);
+    expect(find.text('Entry deleted'), findsOneWidget);
+
+    // Undo from the snackbar restores the entry.
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Journal delete me'), findsOneWidget);
+  });
+
+  testWidgets('exports the diary as CSV and reports the clipboard fallback',
+      (WidgetTester tester) async {
+    // Fail the share sheet instantly and make Clipboard.setData succeed,
+    // so ShareService deterministically lands on its clipboard fallback.
+    const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+    final binaryMessenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    binaryMessenger.setMockMethodCallHandler(shareChannel,
+        (MethodCall call) async {
+      throw PlatformException(code: 'unavailable');
+    });
+    binaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (MethodCall call) async => null);
+    addTearDown(() {
+      binaryMessenger.setMockMethodCallHandler(shareChannel, null);
+      binaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+
+    await _logMood(tester, note: 'CSV export me');
+
+    await tester.tap(find.byTooltip('Export'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Share as CSV'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Export your diary'), findsNothing);
+    expect(find.text('Copied to clipboard'), findsOneWidget);
   });
 }
