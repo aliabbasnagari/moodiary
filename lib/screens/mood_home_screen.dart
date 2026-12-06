@@ -7,6 +7,7 @@ import '../models/mood_exporter.dart';
 import '../services/share_service.dart';
 import '../state/app_prefs.dart';
 import '../state/mood_entries_provider.dart';
+import '../state/reminder_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/reveal.dart';
@@ -16,6 +17,7 @@ import '../widgets/mood_forecast_card.dart';
 import '../widgets/mood_nudge_banner.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
+import '../widgets/reminder_sheet.dart';
 import '../widgets/today_card.dart';
 import '../widgets/week_mood_strip.dart';
 import 'mood_journal_screen.dart';
@@ -44,6 +46,7 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
+    final reminderEnabled = ref.watch(reminderProvider.select((s) => s.enabled));
 
     return Scaffold(
       appBar: AppBar(
@@ -54,6 +57,15 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
+          IconButton(
+            tooltip: 'Daily reminder',
+            icon: Icon(
+              reminderEnabled
+                  ? Icons.notifications_active
+                  : Icons.notifications_none,
+            ),
+            onPressed: () => _showReminderSheet(context),
+          ),
           IconButton(
             tooltip: 'Export',
             icon: const Icon(Icons.share_outlined),
@@ -202,6 +214,16 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
           ),
         ],
       ),
+    );
+  }
+
+  /// Opens the daily check-in reminder settings sheet.
+  void _showReminderSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const ReminderSheet(),
     );
   }
 
