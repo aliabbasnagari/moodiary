@@ -13,6 +13,7 @@ import '../widgets/mood_entry_edit_dialog.dart';
 import '../widgets/mood_face.dart';
 import '../widgets/mood_recovery_card.dart';
 import '../widgets/mood_trend_chart.dart';
+import '../widgets/streak_achievements_card.dart';
 import '../widgets/trigger_insights_card.dart';
 import 'weekly_report_screen.dart';
 import '../widgets/weekly_recap_card.dart';
@@ -208,6 +209,8 @@ class _StatsTab extends ConsumerWidget {
           const TriggerInsightsCard(),
           const SizedBox(height: 16),
           const MoodRecoveryCard(),
+          const SizedBox(height: 16),
+          const StreakAchievementsCard(),
           const SizedBox(height: 16),
           const HighlightsCard(),
           const SizedBox(height: 16),
