@@ -34,11 +34,6 @@ class CelebratedState {
 
   final Set<String> ids;
   final bool loaded;
-
-  CelebratedState copyWith({Set<String>? ids, bool? loaded}) => CelebratedState(
-        ids: ids ?? this.ids,
-        loaded: loaded ?? this.loaded,
-      );
 }
 
 class CelebratedAchievementsNotifier

@@ -58,7 +58,6 @@ class StreakAchievementsCard extends ConsumerWidget {
           const SizedBox(height: 12),
           _StreakHero(
             currentStreak: stats.currentStreak,
-            longestStreak: stats.longestStreak,
             loggedToday: loggedToday,
           ),
           if (newlyUnlocked.isNotEmpty) ...[
@@ -113,12 +112,10 @@ class StreakAchievementsCard extends ConsumerWidget {
 class _StreakHero extends StatelessWidget {
   const _StreakHero({
     required this.currentStreak,
-    required this.longestStreak,
     required this.loggedToday,
   });
 
   final int currentStreak;
-  final int longestStreak;
   final bool loggedToday;
 
   @override
@@ -177,26 +174,6 @@ class _StreakHero extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                'Personal best',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(color: context.onSurfaceFaint),
-              ),
-              Text(
-                '$longestStreak day${longestStreak == 1 ? '' : 's'}',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
           ),
         ],
       ),

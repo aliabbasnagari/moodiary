@@ -109,7 +109,7 @@ void main() {
   group('AchievementTier', () {
     test('each tier has a color and label', () {
       for (final tier in AchievementTier.values) {
-        expect(tier.color.alpha, greaterThan(0));
+        expect(tier.color.a, greaterThan(0));
         expect(tier.label, isNotEmpty);
       }
     });
