@@ -81,11 +81,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final timeLabel = settings.time.format(context);
     final status = _status;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    // A Material (not a decorated Container) so the ListTiles below paint
+    // their ink splashes on it — a colored DecoratedBox in between would
+    // hide them and trip Flutter's debug assertion.
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       child: SafeArea(
         top: false,
         child: Padding(

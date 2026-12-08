@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:moodiary/main.dart';
@@ -16,13 +18,21 @@ const _notificationsChannel =
 void _mockReminderChannels({bool permissionGranted = true}) {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(_timezoneChannel, (call) async => 'UTC');
+  // 'Etc/UTC' is a real location in the timezone package; 'UTC' is not and
+  // would make tz.getLocation() throw inside ReminderService._ensureReady.
+  messenger.setMockMethodCallHandler(_timezoneChannel, (call) async => 'Etc/UTC');
   messenger.setMockMethodCallHandler(_notificationsChannel,
       (MethodCall call) async {
-    if (call.method == 'requestNotificationsPermission') {
-      return permissionGranted;
+    switch (call.method) {
+      case 'requestNotificationsPermission':
+        return permissionGranted;
+      // The Android initialize() downcasts the reply to a non-nullable bool,
+      // so null would throw a TypeError inside _ensureReady.
+      case 'initialize':
+        return true;
+      default:
+        return null;
     }
-    return null;
   });
 }
 
@@ -35,6 +45,11 @@ void _clearReminderChannelMocks() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // No native plugin registers itself in tests, so FlutterLocalNotifications
+  // Platform.instance would be unset and resolvePlatformSpecificImplementation
+  // would return null (or throw). registerWith() is the plugin's own hook.
+  AndroidFlutterLocalNotificationsPlugin.registerWith();
 
   group('nextDailyOccurrence', () {
     final now = DateTime(2026, 12, 7, 10, 30);
@@ -64,10 +79,16 @@ void main() {
   group('ReminderNotifier', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
+      // Simulate Android so ReminderService.supported is true and the
+      // permission/schedule paths run against the mocked channels.
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
       _mockReminderChannels();
     });
 
-    tearDown(_clearReminderChannelMocks);
+    tearDown(() {
+      _clearReminderChannelMocks();
+      debugDefaultTargetPlatformOverride = null;
+    });
 
     test('defaults to disabled at 8:00 PM', () async {
       final container = ProviderContainer();
@@ -170,8 +191,10 @@ void main() {
   testWidgets('bell opens the sheet, toggling the nudge persists, '
       'and the test button reports success', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     _mockReminderChannels();
     addTearDown(_clearReminderChannelMocks);
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
 
     await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
     await tester.pumpAndSettle();

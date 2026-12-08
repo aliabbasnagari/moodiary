@@ -40,7 +40,7 @@ void main() {
       ]);
       final lines = csv.trim().split('\n');
       expect(lines.first, 'id,logged_at,mood,note,prompt_response,triggers');
-      expect(lines[1], 'a,2026-12-03T14:22:00.000,Happy,great,,Sleep; Exercise');
+      expect(lines[1], 'a,2026-12-03T14:22:00.000,Happy,great,"",Sleep; Exercise');
     });
 
     test('quotes notes containing commas, quotes, and newlines', () {

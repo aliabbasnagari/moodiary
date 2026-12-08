@@ -26,8 +26,10 @@ class MoodTimeline extends ConsumerWidget {
       return _emptyState(context, hint: emptyHint);
     }
 
+    // 240 (not 220): a card with trigger chips *and* a note needs ~221px;
+    // 220 overflowed by 1px and painted the striped overflow indicator.
     return SizedBox(
-      height: 220,
+      height: 240,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),

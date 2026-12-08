@@ -11,6 +11,7 @@ import 'package:moodiary/state/onboarding_provider.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
 import 'package:moodiary/widgets/mood_logging_sheet.dart';
+import 'package:moodiary/widgets/mood_picker.dart';
 import 'package:moodiary/widgets/mood_timeline.dart';
 import 'package:moodiary/widgets/today_card.dart';
 import 'package:moodiary/widgets/week_mood_strip.dart';
@@ -19,8 +20,20 @@ Future<void> _logMood(WidgetTester tester,
     {String note = '',
     bool withTrigger = false,
     Mood mood = Mood.happy}) async {
-  // Tap the face to open the logging sheet.
-  await tester.tap(find.text(mood.label));
+  // The logging sheet is tall; expand the viewport so the save button is
+  // visible without scrolling (dragging on DraggableScrollableSheet is
+  // unreliable in tests).
+  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  // Let the new viewport size lay out before the first tap: with stale
+  // geometry the hit test can land on an already-open snackbar instead.
+  await tester.pump();
+
+  // Tap the face to open the logging sheet. Scoped to the picker because
+  // after the first log the mood name also appears in the TodayCard.
+  await tester.tap(find.descendant(
+      of: find.byType(MoodPicker), matching: find.text(mood.label)));
   await tester.pumpAndSettle();
 
   // Select a trigger chip if requested (scoped to the sheet so it doesn't
@@ -72,8 +85,13 @@ void main() {
 
     await _logMood(tester, note: 'Had a great day!');
 
-    // Verify the note is displayed in the timeline card
-    expect(find.text('Had a great day!'), findsOneWidget);
+    // Verify the note is displayed in the timeline card. Scoped: the
+    // TodayCard on the home screen shows the same note too.
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline),
+            matching: find.text('Had a great day!')),
+        findsOneWidget);
     expect(
         find.descendant(
             of: find.byType(MoodTimeline), matching: find.text('Today')),
@@ -102,7 +120,11 @@ void main() {
 
     await _logMood(tester, note: 'Original note');
 
-    // Open the edit dialog from the timeline card
+    // Open the edit dialog from the timeline card. The card's action row can
+    // sit below the scroll fold (behind the bottom nav), so scroll it into
+    // view first or the tap lands on the nav instead.
+    await tester.ensureVisible(find.byTooltip('Edit entry'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Edit entry'));
     await tester.pump();
 
@@ -120,7 +142,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Edited note'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline), matching: find.text('Edited note')),
+        findsOneWidget);
     expect(find.text('Original note'), findsNothing);
   });
 
@@ -130,9 +155,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await _logMood(tester, note: 'To be deleted');
-    expect(find.text('To be deleted'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline), matching: find.text('To be deleted')),
+        findsOneWidget);
 
-    // Trigger the delete confirmation
+    // Trigger the delete confirmation (scrolled into view: the action row
+    // can sit below the fold, behind the bottom nav).
+    await tester.ensureVisible(find.byTooltip('Delete entry'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Delete entry'));
     await tester.pump();
 
@@ -150,8 +181,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await _logMood(tester, note: 'Restored via undo');
-    expect(find.text('Restored via undo'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline),
+            matching: find.text('Restored via undo')),
+        findsOneWidget);
 
+    // Scrolled into view: the action row can sit below the fold, behind
+    // the bottom nav.
+    await tester.ensureVisible(find.byTooltip('Delete entry'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Delete entry'));
     await tester.pump();
     await tester.tap(find.text('Delete'));
@@ -160,12 +199,18 @@ void main() {
 
     expect(find.text('Restored via undo'), findsNothing);
 
-    // Undo from the snackbar
+    // Undo from the snackbar — settle first so it has finished sliding in
+    // (mid-animation it sits below the viewport and the tap would miss).
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Undo'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Restored via undo'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(MoodTimeline),
+            matching: find.text('Restored via undo')),
+        findsOneWidget);
   });
 
   testWidgets('copies a journal entry to the clipboard',
@@ -194,7 +239,10 @@ void main() {
 
     await _logMood(tester, note: 'Delete from dialog');
 
-    // Open the edit dialog from the timeline card.
+    // Open the edit dialog from the timeline card (scrolled into view: the
+    // action row can sit below the fold, behind the bottom nav).
+    await tester.ensureVisible(find.byTooltip('Edit entry'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Edit entry'));
     await tester.pump();
 
@@ -259,9 +307,12 @@ void main() {
     // Log a mood so the forecast (and accuracy tracker) have data.
     await _logMood(tester, note: 'Accuracy test');
 
-    // The accuracy card should render with its heading.
-    expect(find.text('Forecast accuracy'), findsOneWidget);
-    // The calibration strip label should also be present.
+    // A snapshot only finalizes once a forecast from a *previous* day can
+    // be compared against today's log, so a fresh install shows the card's
+    // empty-state placeholder rather than the accuracy heading.
+    expect(find.textContaining('start tracking forecast accuracy'),
+        findsOneWidget);
+    // The placeholder (and the forecast card) mention "forecast".
     expect(find.textContaining('forecast'), findsWidgets);
   });
 
@@ -596,7 +647,10 @@ void main() {
     expect(find.text('Journal delete me'), findsNothing);
     expect(find.text('Entry deleted'), findsOneWidget);
 
-    // Undo from the snackbar restores the entry.
+    // Undo from the snackbar restores the entry — settle first so the
+    // snackbar has finished sliding in (mid-animation it sits below the
+    // viewport and the tap would miss).
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Undo'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

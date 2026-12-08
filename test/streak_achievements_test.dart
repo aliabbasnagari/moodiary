@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +8,13 @@ import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/widgets/streak_achievements_card.dart';
 
 Future<void> _logMood(WidgetTester tester, {Mood mood = Mood.happy}) async {
+  // The logging sheet is tall; expand the viewport so the save button is
+  // visible without scrolling (dragging on DraggableScrollableSheet is
+  // unreliable in tests).
+  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   await tester.tap(find.text(mood.label));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Log ${mood.label}'));
