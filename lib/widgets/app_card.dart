@@ -23,18 +23,24 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      margin: margin,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+    // A Material (not a decorated Container) so any ListTile/SwitchListTile
+    // inside the card paints its background and ink splashes on this
+    // Material instead of hitting an invisible-ink assertion.
+    final card = Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
+        side: BorderSide(
           color: borderColor ?? scheme.outlineVariant.withValues(alpha: 0.6),
         ),
       ),
-      child: child,
+      child: Padding(
+        padding: padding,
+        child: child,
+      ),
     );
+    if (margin == null) return card;
+    return Padding(padding: margin!, child: card);
   }
 }
 

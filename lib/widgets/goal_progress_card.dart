@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/goal.dart';
 import '../state/goals_provider.dart';
 import 'app_card.dart';
+import 'goal_settings_dialog.dart';
 
 /// A compact card showing today's progress toward the user's logging goal.
 ///
@@ -32,7 +33,7 @@ class GoalProgressCard extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => _showGoalDialog(context, ref),
+          onTap: () => showGoalSettingsDialog(context, ref),
           child: Container(
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(12),
@@ -99,129 +100,6 @@ class GoalProgressCard extends ConsumerWidget {
     );
   }
 
-  void _showGoalDialog(BuildContext context, WidgetRef ref) {
-    final current = ref.read(goalsProvider);
-    GoalType type = current.type;
-    int daily = current.dailyTarget;
-    int weekly = current.weeklyTarget;
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: const Text('Logging goal'),
-              content: SizedBox(
-                width: 300,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SegmentedButton<GoalType>(
-                      segments: const [
-                        ButtonSegment(
-                          value: GoalType.daily,
-                          label: Text('Daily'),
-                          icon: Icon(Icons.today),
-                        ),
-                        ButtonSegment(
-                          value: GoalType.weekly,
-                          label: Text('Weekly'),
-                          icon: Icon(Icons.date_range),
-                        ),
-                      ],
-                      selected: {type},
-                      onSelectionChanged: (s) => setState(() => type = s.first),
-                    ),
-                    const SizedBox(height: 16),
-                    if (type == GoalType.daily) ...[
-                      const Text('How many check-ins per day?'),
-                      const SizedBox(height: 8),
-                      _Stepper(
-                        value: daily,
-                        min: 1,
-                        max: 10,
-                        onChanged: (v) => setState(() => daily = v),
-                      ),
-                    ] else ...[
-                      const Text('How many check-ins per week?'),
-                      const SizedBox(height: 8),
-                      _Stepper(
-                        value: weekly,
-                        min: 1,
-                        max: 28,
-                        onChanged: (v) => setState(() => weekly = v),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    ref
-                        .read(goalsProvider.notifier)
-                        .set(Goal(
-                          type: type,
-                          dailyTarget: daily,
-                          weeklyTarget: weekly,
-                        ));
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-}
-
-class _Stepper extends StatelessWidget {
-  final int value;
-  final int min;
-  final int max;
-  final ValueChanged<int> onChanged;
-
-  const _Stepper({
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.remove_circle_outline),
-          onPressed: value > min ? () => onChanged(value - 1) : null,
-        ),
-        SizedBox(
-          width: 48,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-        ),
-        IconButton(
-          icon: const Icon(Icons.add_circle_outline),
-          onPressed: value < max ? () => onChanged(value + 1) : null,
-        ),
-      ],
-    );
-  }
 }
 
 class _RingPainter extends CustomPainter {
