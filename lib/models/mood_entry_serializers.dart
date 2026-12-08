@@ -23,7 +23,7 @@ class MoodEntrySerializers {
 
   static String encode(List<MoodEntry> entries) {
     return jsonEncode([
-      for (final entry in entries) {
+      for (final entry in entries)
         {
           'id': entry.id,
           'mood': entry.mood.name,
@@ -33,7 +33,6 @@ class MoodEntrySerializers {
             'promptResponse': entry.promptResponse,
           'triggers': [for (final t in entry.triggers) t.name],
         }
-      },
     ]);
   }
 
