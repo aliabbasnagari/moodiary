@@ -41,7 +41,11 @@ class _PendingForecast {
 
 /// Records one snapshot per day, then computes accuracy metrics.
 class ForecastAccuracyNotifier extends StateNotifier<List<ForecastSnapshot>> {
-  ForecastAccuracyNotifier() : super(const []) {
+  /// [initialSnapshots] seeds the state before the storage load runs —
+  /// a test seam; storage (when available) replaces it.
+  ForecastAccuracyNotifier({
+    List<ForecastSnapshot> initialSnapshots = const [],
+  }) : super(initialSnapshots) {
     _load();
   }
 

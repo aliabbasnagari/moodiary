@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:moodiary/main.dart';
+import 'package:moodiary/models/forecast_snapshot.dart';
 import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/screens/mood_home_screen.dart';
 import 'package:moodiary/screens/mood_journal_screen.dart';
+import 'package:moodiary/state/forecast_accuracy_provider.dart';
 import 'package:moodiary/state/onboarding_provider.dart';
 import 'package:moodiary/widgets/journal_filter_bar.dart';
 import 'package:moodiary/widgets/mood_entry_edit_dialog.dart';
@@ -314,6 +316,52 @@ void main() {
         findsOneWidget);
     // The placeholder (and the forecast card) mention "forecast".
     expect(find.textContaining('forecast'), findsWidgets);
+  });
+
+  testWidgets('shows forecast accuracy with seeded snapshots',
+      (WidgetTester tester) async {
+    String dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
+    final now = DateTime.now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    final twoDaysAgo = now.subtract(const Duration(days: 2));
+
+    // Snapshots are stored newest-first: a hit yesterday, a miss before it.
+    final seeded = [
+      ForecastSnapshot(
+        day: dayKey(yesterday),
+        predicted: Mood.happy,
+        actual: Mood.happy,
+        hit: true,
+      ),
+      ForecastSnapshot(
+        day: dayKey(twoDaysAgo),
+        predicted: Mood.good,
+        actual: Mood.sad,
+        hit: false,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          forecastAccuracyProvider
+              .overrideWith((ref) => ForecastAccuracyNotifier(
+                    initialSnapshots: seeded,
+                  )),
+        ],
+        child: const MoodiaryApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forecast accuracy'), findsOneWidget);
+    expect(find.text('50% right'), findsOneWidget);
+    expect(find.textContaining('Based on 2 forecasts'), findsOneWidget);
+    expect(find.textContaining('last 1 in a row correct'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(find.textContaining('start tracking forecast accuracy'),
+        findsNothing);
   });
 
   testWidgets('shows highlights card in the journal tab',
