@@ -100,7 +100,12 @@ class ForecastAccuracyNotifier extends StateNotifier<List<ForecastSnapshot>> {
     Mood? actualToday,
   }) async {
     try {
-      final prefs = _prefs ?? await SharedPreferences.getInstance();
+      // Always await, even when [_prefs] is already cached:
+      // moodForecastProvider calls this during its own build, and Riverpod
+      // forbids mutating another provider's state synchronously while it is
+      // initializing. The await guarantees the state updates below run in a
+      // later microtask, after the build has completed.
+      final prefs = await SharedPreferences.getInstance();
       _prefs = prefs;
 
       // 1. Try to finalize a pending forecast from yesterday.

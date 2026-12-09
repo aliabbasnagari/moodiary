@@ -167,9 +167,18 @@ final moodForecastProvider = Provider<MoodForecast>((ref) {
   final forecast = _build(entries);
   final today = _dayKey(DateTime.now());
   final predicted = _predictedMood(forecast.score);
+  // The newest mood logged today (if any) is what scores a pending forecast
+  // from an earlier day; without it, snapshots would never finalize.
+  Mood? actualToday;
+  for (final entry in entries) {
+    if (_dayKey(entry.loggedAt) == today) {
+      actualToday = entry.mood;
+      break;
+    }
+  }
   ref
       .read(forecastAccuracyProvider.notifier)
-      .recordToday(today: today, predicted: predicted);
+      .recordToday(today: today, predicted: predicted, actualToday: actualToday);
   return forecast;
 });
 
