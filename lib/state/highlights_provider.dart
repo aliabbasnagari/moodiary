@@ -50,6 +50,12 @@ class Highlights {
 
 String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
+DateTime _parseDayKey(String key) {
+  final parts = key.split('-');
+  return DateTime(int.parse(parts[0]), int.parse(parts[1]),
+      int.parse(parts[2]));
+}
+
 Highlights _compute(List<MoodEntry> entries) {
   if (entries.isEmpty) return Highlights.empty();
 
@@ -59,8 +65,10 @@ Highlights _compute(List<MoodEntry> entries) {
     byDay.putIfAbsent(_dayKey(e.loggedAt), () => []).add(e);
   }
 
+  // Sort chronologically, not lexicographically: unpadded day keys like
+  // '2026-12-9' would otherwise sort after '2026-12-10'.
   final days = byDay.keys.toList()
-    ..sort((a, b) => b.compareTo(a));
+    ..sort((a, b) => _parseDayKey(b).compareTo(_parseDayKey(a)));
 
   final totalDaysLogged = days.length;
 

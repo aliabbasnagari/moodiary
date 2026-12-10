@@ -9,6 +9,7 @@ import '../state/mood_entries_provider.dart';
 import '../widgets/app_card.dart';
 import '../widgets/highlights_card.dart';
 import '../widgets/journal_filter_bar.dart';
+import '../widgets/mood_calendar_heatmap.dart';
 import '../widgets/mood_entry_edit_dialog.dart';
 import '../widgets/mood_face.dart';
 import '../widgets/mood_recovery_card.dart';
@@ -203,6 +204,8 @@ class _StatsTab extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           const MoodTrendChart(),
+          const SizedBox(height: 16),
+          const MoodCalendarHeatmap(),
           const SizedBox(height: 16),
           const WeeklyRecapCard(),
           const SizedBox(height: 16),
