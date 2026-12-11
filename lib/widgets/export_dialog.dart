@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/mood_backup.dart';
 import '../models/mood_exporter.dart';
 import '../services/share_service.dart';
 import '../state/mood_entries_provider.dart';
 import 'app_card.dart';
 
-/// Offers to share the diary as text or CSV in a small dialog.
+/// Offers to share the diary as text, CSV, or a restorable JSON backup.
 ///
 /// When there is nothing to export yet, a snackbar explains why instead.
 /// Shared by the home app bar and the Settings screen.
@@ -56,6 +57,22 @@ void showExportDialog(BuildContext context, WidgetRef ref) {
                 final outcome = await ShareService.share(
                   MoodExporter.csv(entries),
                   title: 'Moodiary CSV',
+                );
+                _reportExport(messenger, outcome);
+              },
+            ),
+            const SizedBox(height: 8),
+            _ExportTile(
+              icon: Icons.backup_outlined,
+              label: 'Backup as JSON',
+              subtitle: 'A restorable copy — use Restore in Settings.',
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(dialogContext);
+                Navigator.pop(dialogContext);
+                HapticFeedback.mediumImpact();
+                final outcome = await ShareService.share(
+                  MoodBackup.encode(entries),
+                  title: 'Moodiary backup',
                 );
                 _reportExport(messenger, outcome);
               },

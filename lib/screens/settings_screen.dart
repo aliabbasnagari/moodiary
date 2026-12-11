@@ -10,6 +10,7 @@ import '../widgets/app_card.dart';
 import '../widgets/export_dialog.dart';
 import '../widgets/goal_settings_dialog.dart';
 import '../widgets/reminder_settings_body.dart';
+import '../widgets/restore_dialog.dart';
 
 /// The central hub for app preferences: appearance, the daily reminder,
 /// the logging goal, and data export.
@@ -113,26 +114,56 @@ class SettingsScreen extends ConsumerWidget {
                       child: AppCard(
                         padding:
                             const EdgeInsets.symmetric(horizontal: 16),
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.ios_share,
-                            color: context.onSurfaceMuted,
-                          ),
-                          title: Text(
-                            'Export your diary',
-                            style: TextStyle(color: context.onSurface),
-                          ),
-                          subtitle: Text(
-                            'Share every entry as readable text or a CSV file.',
-                            style: TextStyle(color: context.onSurfaceMuted),
-                          ),
-                          trailing: Icon(
-                            Icons.chevron_right,
-                            size: 20,
-                            color: context.onSurfaceFaint,
-                          ),
-                          onTap: () => showExportDialog(context, ref),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.ios_share,
+                                color: context.onSurfaceMuted,
+                              ),
+                              title: Text(
+                                'Export your diary',
+                                style: TextStyle(color: context.onSurface),
+                              ),
+                              subtitle: Text(
+                                'Share as readable text, CSV, or a JSON backup.',
+                                style: TextStyle(color: context.onSurfaceMuted),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right,
+                                size: 20,
+                                color: context.onSurfaceFaint,
+                              ),
+                              onTap: () => showExportDialog(context, ref),
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: context.hairline,
+                            ),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.settings_backup_restore,
+                                color: context.onSurfaceMuted,
+                              ),
+                              title: Text(
+                                'Restore from backup',
+                                style: TextStyle(color: context.onSurface),
+                              ),
+                              subtitle: Text(
+                                'Paste a backup JSON to bring your entries back.',
+                                style: TextStyle(color: context.onSurfaceMuted),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right,
+                                size: 20,
+                                color: context.onSurfaceFaint,
+                              ),
+                              onTap: () => showRestoreDialog(context, ref),
+                            ),
+                          ],
                         ),
                       ),
                     ),

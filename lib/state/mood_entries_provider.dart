@@ -108,6 +108,17 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
     _scheduleSave();
   }
 
+  /// Replaces all entries with [entries] — used by backup restore.
+  ///
+  /// Returns the previous list so the caller can offer Undo.
+  List<MoodEntry> restoreAll(List<MoodEntry> entries) {
+    final previous = state;
+    state = [...entries]
+      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    _scheduleSave();
+    return previous;
+  }
+
   void clear() {
     state = const [];
     _scheduleSave();
