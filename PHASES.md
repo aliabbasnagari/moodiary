@@ -42,12 +42,15 @@ end-to-end incl. tests). Estimates are ordering aids, not promises.
 crisis resources, a privacy policy, and crash reporting cannot launch — and
 nothing else matters until it can.
 
-**Status (2026-12-10):** ✅ CI workflow created (`.github/workflows/ci.yml` —
+**Status (2026-12-14):** ✅ CI workflow created (`.github/workflows/ci.yml` —
 analyze + test on PR/push to master; build jobs await signing secrets).
 ✅ Crisis & SOS screen shipped (home footer + Settings row; never gated).
 ✅ In-app Privacy Policy & Terms screens shipped with onboarding links.
+✅ Accessibility pass: picker faces are labelled buttons, timeline cards
+announce the mood, calendar days announce date/mood (future days inert),
+trend chart gets a text summary (see `test/accessibility_test.dart`).
 ⏳ Remaining: hosted privacy URL for store listings, Sentry + analytics
-taxonomy, accessibility pass, signing/release checklist.
+taxonomy, signing/release checklist.
 
 | Item | Size | Detail |
 |---|---|---|

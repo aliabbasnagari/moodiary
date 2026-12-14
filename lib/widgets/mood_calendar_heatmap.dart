@@ -211,10 +211,18 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
 
     if (isFuture) return cell;
 
+    final semanticsLabel = '${DateFormat.MMMd().format(date)}: '
+        '${mood?.label ?? 'no entry'}';
+
     cell = Tooltip(
-      message: '${DateFormat.MMMd().format(date)}: '
-          '${mood?.label ?? 'no entry'}',
-      child: cell,
+      message: semanticsLabel,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: mood != null,
+        label: semanticsLabel,
+        excludeSemantics: true,
+        child: cell,
+      ),
     );
 
     if (mood == null) return cell;

@@ -89,16 +89,21 @@ class _MoodPickerButtonState extends State<_MoodPickerButton> {
         child: AnimatedScale(
           duration: const Duration(milliseconds: 150),
           scale: _hovering ? 1.06 : 1.0,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MoodFace(mood: widget.mood, size: widget.size),
-              const SizedBox(height: 6),
-              Text(
-                widget.mood.label,
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ],
+          child: Semantics(
+            button: true,
+            label: 'Log ${widget.mood.label}',
+            excludeSemantics: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MoodFace(mood: widget.mood, size: widget.size),
+                const SizedBox(height: 6),
+                Text(
+                  widget.mood.label,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ],
+            ),
           ),
         ),
       ),

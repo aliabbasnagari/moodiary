@@ -152,6 +152,7 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                       mood: entry.mood,
                       size: 72.0,
                       animation: _controller.value,
+                      semanticLabel: '${entry.mood.label} mood',
                     ),
                     const SizedBox(height: 6),
                     Column(

@@ -79,11 +79,16 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
                   ?.copyWith(color: context.onSurfaceMuted),
             )
           else
-            CustomPaint(
-              size: const Size.fromHeight(120),
-              painter: _TrendPainter(
-                series,
-                gridColor: context.hairline,
+            Semantics(
+              label: 'Line chart of daily mood over the last $_days days. '
+                  '$loggedDays ${loggedDays == 1 ? 'day' : 'days'} logged.',
+              excludeSemantics: true,
+              child: CustomPaint(
+                size: const Size.fromHeight(120),
+                painter: _TrendPainter(
+                  series,
+                  gridColor: context.hairline,
+                ),
               ),
             ),
           const SizedBox(height: 6),

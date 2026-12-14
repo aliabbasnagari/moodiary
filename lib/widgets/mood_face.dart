@@ -12,15 +12,20 @@ class MoodFace extends StatelessWidget {
     required this.mood,
     required this.size,
     this.animation = 0,
+    this.semanticLabel,
   });
 
   final Mood mood;
   final double size;
   final double animation;
 
+  /// Screen-reader label; set only where the face is the sole mood
+  /// indicator (elsewhere visible text already names the mood).
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final face = SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
@@ -29,6 +34,12 @@ class MoodFace extends StatelessWidget {
           animation: animation
         ),
       ),
+    );
+    if (semanticLabel == null) return face;
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: face,
     );
   }
 }
