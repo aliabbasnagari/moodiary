@@ -18,6 +18,7 @@ import '../widgets/mood_timeline.dart';
 import '../widgets/reminder_sheet.dart';
 import '../widgets/today_card.dart';
 import '../widgets/week_mood_strip.dart';
+import 'crisis_support_screen.dart';
 import 'mood_journal_screen.dart';
 import 'settings_screen.dart';
 
@@ -107,21 +108,49 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
         ),
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildLogTab(),
-                  _buildTimelineTab(),
-                  const MoodJournalScreen(),
-                ],
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildLogTab(),
+                        _buildTimelineTab(),
+                        const MoodJournalScreen(),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: TextButton(
+                onPressed: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CrisisSupportScreen(),
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.onSurfaceMuted,
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: const Text(
+                  'Need help now?',
+                  style: TextStyle(
+                    fontSize: 12,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

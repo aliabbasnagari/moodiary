@@ -6,6 +6,7 @@ import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../widgets/app_card.dart';
 import '../widgets/mood_face.dart';
+import 'legal_screens.dart';
 
 /// A short, friendly first-run flow shown until the user taps "Get started".
 ///
@@ -152,6 +153,55 @@ class _OnboardingBodyState extends State<_OnboardingBody>
                             fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            children: [
+              Text(
+                'Moodiary is a self-care tool, not medical advice. Help is '
+                'always available under Settings → Need help now?.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(color: context.onSurfaceFaint),
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PrivacyPolicyScreen(),
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.onSurfaceMuted,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Text('Privacy policy',
+                        style: TextStyle(fontSize: 12)),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const TermsOfServiceScreen(),
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.onSurfaceMuted,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: const Text('Terms of service',
+                        style: TextStyle(fontSize: 12)),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );

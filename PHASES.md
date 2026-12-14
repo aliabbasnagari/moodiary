@@ -42,6 +42,13 @@ end-to-end incl. tests). Estimates are ordering aids, not promises.
 crisis resources, a privacy policy, and crash reporting cannot launch — and
 nothing else matters until it can.
 
+**Status (2026-12-10):** ✅ CI workflow created (`.github/workflows/ci.yml` —
+analyze + test on PR/push to master; build jobs await signing secrets).
+✅ Crisis & SOS screen shipped (home footer + Settings row; never gated).
+✅ In-app Privacy Policy & Terms screens shipped with onboarding links.
+⏳ Remaining: hosted privacy URL for store listings, Sentry + analytics
+taxonomy, accessibility pass, signing/release checklist.
+
 | Item | Size | Detail |
 |---|---|---|
 | Crisis & SOS resources | S | Always-reachable help: a "Need help now?" entry on the home screen + Settings, linking regional helplines (988 US; international list via findahelpline). Never gated, never paywalled. Clear "not medical advice" disclaimer in onboarding + footer. |

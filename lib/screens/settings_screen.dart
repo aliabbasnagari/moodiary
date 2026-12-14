@@ -11,6 +11,8 @@ import '../widgets/export_dialog.dart';
 import '../widgets/goal_settings_dialog.dart';
 import '../widgets/reminder_settings_body.dart';
 import '../widgets/restore_dialog.dart';
+import 'crisis_support_screen.dart';
+import 'legal_screens.dart';
 
 /// The central hub for app preferences: appearance, the daily reminder,
 /// the logging goal, and data export.
@@ -86,25 +88,10 @@ class SettingsScreen extends ConsumerWidget {
                       child: AppCard(
                         padding:
                             const EdgeInsets.symmetric(horizontal: 16),
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.flag_outlined,
-                            color: context.onSurfaceMuted,
-                          ),
-                          title: Text(
-                            'Current goal',
-                            style: TextStyle(color: context.onSurface),
-                          ),
-                          subtitle: Text(
-                            goalSummary,
-                            style: TextStyle(color: context.onSurfaceMuted),
-                          ),
-                          trailing: Icon(
-                            Icons.chevron_right,
-                            size: 20,
-                            color: context.onSurfaceFaint,
-                          ),
+                        child: _NavTile(
+                          icon: Icons.flag_outlined,
+                          title: 'Current goal',
+                          subtitle: goalSummary,
                           onTap: () => showGoalSettingsDialog(context, ref),
                         ),
                       ),
@@ -116,25 +103,11 @@ class SettingsScreen extends ConsumerWidget {
                             const EdgeInsets.symmetric(horizontal: 16),
                         child: Column(
                           children: [
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                Icons.ios_share,
-                                color: context.onSurfaceMuted,
-                              ),
-                              title: Text(
-                                'Export your diary',
-                                style: TextStyle(color: context.onSurface),
-                              ),
-                              subtitle: Text(
-                                'Share as readable text, CSV, or a JSON backup.',
-                                style: TextStyle(color: context.onSurfaceMuted),
-                              ),
-                              trailing: Icon(
-                                Icons.chevron_right,
-                                size: 20,
-                                color: context.onSurfaceFaint,
-                              ),
+                            _NavTile(
+                              icon: Icons.ios_share,
+                              title: 'Export your diary',
+                              subtitle:
+                                  'Share as readable text, CSV, or a JSON backup.',
                               onTap: () => showExportDialog(context, ref),
                             ),
                             Divider(
@@ -142,26 +115,55 @@ class SettingsScreen extends ConsumerWidget {
                               thickness: 1,
                               color: context.hairline,
                             ),
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                Icons.settings_backup_restore,
-                                color: context.onSurfaceMuted,
-                              ),
-                              title: Text(
-                                'Restore from backup',
-                                style: TextStyle(color: context.onSurface),
-                              ),
-                              subtitle: Text(
-                                'Paste a backup JSON to bring your entries back.',
-                                style: TextStyle(color: context.onSurfaceMuted),
-                              ),
-                              trailing: Icon(
-                                Icons.chevron_right,
-                                size: 20,
-                                color: context.onSurfaceFaint,
-                              ),
+                            _NavTile(
+                              icon: Icons.settings_backup_restore,
+                              title: 'Restore from backup',
+                              subtitle:
+                                  'Paste a backup JSON to bring your entries back.',
                               onTap: () => showRestoreDialog(context, ref),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    _Section(
+                      title: 'Support & legal',
+                      child: AppCard(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          children: [
+                            _NavTile(
+                              icon: Icons.support,
+                              title: 'Crisis & support resources',
+                              subtitle:
+                                  'Helplines and immediate help — available 24/7.',
+                              onTap: () => _push(
+                                  context, const CrisisSupportScreen()),
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: context.hairline,
+                            ),
+                            _NavTile(
+                              icon: Icons.privacy_tip_outlined,
+                              title: 'Privacy policy',
+                              subtitle: 'How Moodiary handles your data.',
+                              onTap: () => _push(
+                                  context, const PrivacyPolicyScreen()),
+                            ),
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: context.hairline,
+                            ),
+                            _NavTile(
+                              icon: Icons.gavel_outlined,
+                              title: 'Terms of service',
+                              subtitle: 'The agreement for using Moodiary.',
+                              onTap: () => _push(
+                                  context, const TermsOfServiceScreen()),
                             ),
                           ],
                         ),
@@ -216,4 +218,42 @@ class _Section extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A settings row that navigates somewhere: icon, title, subtitle, chevron.
+class _NavTile extends StatelessWidget {
+  const _NavTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: context.onSurfaceMuted),
+      title: Text(title, style: TextStyle(color: context.onSurface)),
+      subtitle: Text(subtitle, style: TextStyle(color: context.onSurfaceMuted)),
+      trailing: Icon(
+        Icons.chevron_right,
+        size: 20,
+        color: context.onSurfaceFaint,
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+void _push(BuildContext context, Widget page) {
+  Navigator.push<void>(
+    context,
+    MaterialPageRoute<void>(builder: (_) => page),
+  );
 }
