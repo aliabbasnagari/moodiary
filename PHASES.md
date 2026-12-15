@@ -45,12 +45,17 @@ nothing else matters until it can.
 **Status (2026-12-14):** ✅ CI workflow created (`.github/workflows/ci.yml` —
 analyze + test on PR/push to master; build jobs await signing secrets).
 ✅ Crisis & SOS screen shipped (home footer + Settings row; never gated).
-✅ In-app Privacy Policy & Terms screens shipped with onboarding links.
+✅ In-app Privacy Policy & Terms screens shipped with onboarding links;
+hosted static copies live in `docs/` (publish via Pages, see RELEASE.md).
 ✅ Accessibility pass: picker faces are labelled buttons, timeline cards
 announce the mood, calendar days announce date/mood (future days inert),
 trend chart gets a text summary (see `test/accessibility_test.dart`).
-⏳ Remaining: hosted privacy URL for store listings, Sentry + analytics
-taxonomy, signing/release checklist.
+✅ Crash reporting scaffolded: `sentry_flutter` activates only with
+`--dart-define=SENTRY_DSN` (disabled by default; policy discloses it).
+✅ App id moved off `com.example` on all platforms; Android release signing
+reads `android/key.properties` when present; `RELEASE.md` is the launch runbook.
+⏳ Remaining (account-bound, in RELEASE.md): create keystore + key.properties,
+create Sentry project, enable GitHub Pages, store listings.
 
 | Item | Size | Detail |
 |---|---|---|

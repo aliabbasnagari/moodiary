@@ -17,3 +17,17 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+
+  # Release-build gate: proves the Gradle/signing config and native plugin
+  # wiring compile. Without android/key.properties it falls back to debug
+  # keys, so no secrets are needed here.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build appbundle --release

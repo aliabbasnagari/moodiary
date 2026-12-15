@@ -1,12 +1,19 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'screens/mood_home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'state/app_prefs.dart';
 import 'state/onboarding_provider.dart';
 import 'state/theme_mode_provider.dart';
+
+/// Crash reporting activates only when compiled with a DSN:
+/// `flutter build ... --dart-define=SENTRY_DSN=https://<key>@<host>/<id>`.
+/// Without the define the app runs with reporting disabled — no network,
+/// no secrets in the repo.
+const String _sentryDsn = String.fromEnvironment('SENTRY_DSN');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,14 +23,27 @@ Future<void> main() async {
   final initialTheme = await AppPrefs.loadThemeMode();
   final onboardingDone = await AppPrefs.loadOnboardingDone();
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        themeModeProvider.overrideWith((ref) => initialTheme),
-        onboardingCompletedProvider.overrideWith((ref) => onboardingDone),
-      ],
-      child: const MoodiaryApp(),
-    ),
+  Widget app() => ProviderScope(
+        overrides: [
+          themeModeProvider.overrideWith((ref) => initialTheme),
+          onboardingCompletedProvider.overrideWith((ref) => onboardingDone),
+        ],
+        child: const MoodiaryApp(),
+      );
+
+  if (_sentryDsn.isEmpty) {
+    runApp(app());
+    return;
+  }
+
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = _sentryDsn;
+      // Moodiary is local-first: keep crash reports anonymous too. Never
+      // attach mood entries, notes, or user-identifying data.
+      options.sendDefaultPii = false;
+    },
+    appRunner: app,
   );
 }
 

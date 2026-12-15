@@ -82,7 +82,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
       title: 'Privacy Policy',
       sections: const [
         _LegalBlock('The short version', [
-          'Effective: December 10, 2026',
+          'Effective: December 14, 2026',
           'Moodiary is built local-first: your mood entries, notes, and '
               'settings live on your device. Moodiary does not sell your '
               'data, shows no ads, and requires no account.',
@@ -100,10 +100,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
         ]),
         _LegalBlock('Data we collect', [
           'Moodiary does not collect, transmit, or sell personal data. There '
-              'are no analytics or advertising SDKs in this version.',
-          'If future versions add crash reporting or optional cloud sync, this '
-              'policy will be updated before those features ship, and sync '
-              'will be opt-in.',
+              'are no analytics or advertising SDKs, and no account is '
+              'required.',
+          'When a build ships with crash reporting enabled (via Sentry), '
+              'crash dumps may include technical device details — OS version, '
+              'app version, device model. Crash reports never include your '
+              'mood entries, notes, or any identifier tied to you, and crash '
+              'reporting can be declined where your platform requires it.',
+          'If future versions add optional cloud sync, this policy will be '
+              'updated before that feature ships, and sync will be opt-in.',
         ]),
         _LegalBlock('Third parties', [
           'Exports use the platform share sheet: your data leaves the device '
@@ -141,7 +146,7 @@ class TermsOfServiceScreen extends StatelessWidget {
       title: 'Terms of Service',
       sections: const [
         _LegalBlock('Using Moodiary', [
-          'Effective: December 10, 2026',
+          'Effective: December 14, 2026',
           'Moodiary is a mood-tracking and self-reflection tool provided by '
               'aliabbasnagari ("we", "us"). By using the app you agree to '
               'these terms.',
