@@ -1,35 +1,32 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/goal_repository.dart';
+import '../data/repositories_provider.dart';
 import '../models/goal.dart';
 import 'mood_entries_provider.dart';
 
-const _kGoalKey = 'mood_goal_v1';
-
-/// The current goal setting, persisted across restarts.
+/// The current goal setting, persisted across restarts via [GoalRepository].
 class GoalsNotifier extends StateNotifier<Goal> {
-  GoalsNotifier() : super(const Goal()) {
+  GoalsNotifier(this._repository) : super(const Goal()) {
     _load();
   }
 
-  SharedPreferences? _prefs;
+  final GoalRepository _repository;
 
   Future<void> _load() async {
     try {
-      _prefs = await SharedPreferences.getInstance();
+      final goal = await _repository.loadGoal();
       if (!mounted) return;
-      state = Goal.decode(_prefs?.getString(_kGoalKey));
+      state = goal;
     } catch (_) {}
   }
 
   Future<void> set(Goal goal) async {
     state = goal;
     try {
-      final prefs = _prefs ?? await SharedPreferences.getInstance();
-      _prefs = prefs;
-      await prefs.setString(_kGoalKey, goal.encode());
+      await _repository.saveGoal(goal);
     } catch (_) {}
   }
 
@@ -39,8 +36,8 @@ class GoalsNotifier extends StateNotifier<Goal> {
   }
 }
 
-final goalsProvider =
-    StateNotifierProvider<GoalsNotifier, Goal>((ref) => GoalsNotifier());
+final goalsProvider = StateNotifierProvider<GoalsNotifier, Goal>(
+    (ref) => GoalsNotifier(ref.watch(goalRepositoryProvider)));
 
 /// Tracks whether today's gentle nudge was dismissed.
 final nudgeDismissedProvider = StateProvider<bool>((ref) => false);

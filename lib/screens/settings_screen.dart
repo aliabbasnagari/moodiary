@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/repositories_provider.dart';
 import '../models/goal.dart';
-import '../state/app_prefs.dart';
 import '../state/goals_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
@@ -74,7 +74,9 @@ class SettingsScreen extends ConsumerWidget {
                             final next =
                                 value ? ThemeMode.dark : ThemeMode.light;
                             ref.read(themeModeProvider.notifier).state = next;
-                            AppPrefs.saveThemeMode(next);
+                            ref
+                                .read(appSettingsRepositoryProvider)
+                                .saveThemeMode(next);
                           },
                         ),
                       ),

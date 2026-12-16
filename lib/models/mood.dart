@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'trigger.dart';
@@ -28,7 +30,10 @@ class MoodEntry {
     this.note,
     this.promptResponse,
     this.triggers = const [],
-  }) : id = _generateId();
+    DateTime? updatedAt,
+  })  : id = _generateId(),
+        updatedAt = updatedAt ?? loggedAt,
+        deletedAt = null;
 
   const MoodEntry._({
     required this.id,
@@ -37,6 +42,8 @@ class MoodEntry {
     required this.note,
     required this.promptResponse,
     required this.triggers,
+    required this.updatedAt,
+    this.deletedAt,
   });
 
   /// Restores an entry from persistence, keeping its original id.
@@ -47,6 +54,8 @@ class MoodEntry {
     String? note,
     String? promptResponse,
     List<Trigger> triggers = const [],
+    DateTime? updatedAt,
+    DateTime? deletedAt,
   }) {
     return MoodEntry._(
       id: id,
@@ -55,6 +64,8 @@ class MoodEntry {
       note: note,
       promptResponse: promptResponse,
       triggers: triggers,
+      updatedAt: updatedAt ?? loggedAt,
+      deletedAt: deletedAt,
     );
   }
 
@@ -65,8 +76,27 @@ class MoodEntry {
   final String? promptResponse;
   final List<Trigger> triggers;
 
+  /// Last time the entry changed (creation counts). Drives last-writer-wins
+  /// during sync.
+  final DateTime updatedAt;
+
+  /// Set when the entry was deleted; lets deletes converge across devices.
+  /// Null for live entries.
+  final DateTime? deletedAt;
+
+  bool get isDeleted => deletedAt != null;
+
+  /// UUID v4 — unique per entry across devices, unlike timestamp ids.
+  static final Random _rng = Random.secure();
+
   static String _generateId() {
-    return DateTime.now().microsecondsSinceEpoch.toString();
+    final bytes = List<int>.generate(16, (_) => _rng.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+    String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+    final h = bytes.map(hex).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-'
+        '${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
   }
 
   MoodEntry copyWith({
@@ -75,8 +105,11 @@ class MoodEntry {
     String? note,
     String? promptResponse,
     List<Trigger>? triggers,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
     bool clearNote = false,
     bool clearPromptResponse = false,
+    bool clearDeletedAt = false,
   }) {
     return MoodEntry._(
       id: id,
@@ -86,6 +119,8 @@ class MoodEntry {
       promptResponse:
           clearPromptResponse ? null : (promptResponse ?? this.promptResponse),
       triggers: triggers ?? this.triggers,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
 }

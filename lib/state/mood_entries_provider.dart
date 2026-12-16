@@ -1,39 +1,44 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/mood_repository.dart';
+import '../data/repositories_provider.dart';
 import '../models/mood.dart';
-import '../models/mood_entry_serializers.dart';
 import '../models/trigger.dart';
 import 'goals_provider.dart';
 
-const _kEntriesKey = 'mood_entries_v1';
-
 /// Holds the user's logged moods.
 ///
-/// Entries are persisted to [SharedPreferences] so the journal, trends,
-/// and streaks survive app restarts. The in-memory list is the source of
-/// truth for the UI; writes are debounced before hitting storage.
+/// All persistence goes through [MoodRepository] (today: SharedPreferences,
+/// local-only) so sync can layer on without touching this notifier or the
+/// UI. Writes are debounced before hitting storage.
+///
+/// The exposed state contains only live entries; deleted ids are kept as
+/// tombstones inside the repository so deletes can converge across devices.
 class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
-  MoodEntriesNotifier(this._ref) : super(const []) {
+  MoodEntriesNotifier(this._ref, this._repository) : super(const []) {
     load();
   }
 
   final Ref _ref;
-  SharedPreferences? _prefs;
+  final MoodRepository _repository;
   Timer? _saveTimer;
   bool _loading = true;
+  Set<String> _tombstones = const {};
 
   /// Restores previously saved entries from storage.
   Future<void> load() async {
     try {
-      _prefs = await SharedPreferences.getInstance();
-      final raw = _prefs?.getString(_kEntriesKey);
+      final entries = await _repository.loadEntries();
+      final tombstones = await _repository.loadTombstones();
       if (!mounted) return;
-      final entries = MoodEntrySerializers.decode(raw);
+      _tombstones = tombstones;
       if (entries.isNotEmpty) {
-        state = entries;
+        state = [
+          for (final entry in entries)
+            if (!entry.isDeleted) entry,
+        ];
       }
     } catch (_) {
       // Storage unavailable (e.g. early startup) — stay in-memory.
@@ -51,10 +56,9 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
   }
 
   Future<void> _persist() async {
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
-    _prefs = prefs;
     try {
-      await prefs.setString(_kEntriesKey, MoodEntrySerializers.encode(state));
+      await _repository.saveEntries(state);
+      await _repository.saveTombstones(_tombstones);
     } catch (_) {
       // Ignore write failures; in-memory state remains valid.
     }
@@ -86,9 +90,13 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
   }
 
   void updateEntry(MoodEntry updated) {
+    final now = DateTime.now();
     state = [
       for (final entry in state)
-        if (entry.id == updated.id) updated else entry,
+        if (entry.id == updated.id)
+          updated.copyWith(updatedAt: now)
+        else
+          entry,
     ];
     _scheduleSave();
   }
@@ -98,6 +106,7 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
       for (final entry in state)
         if (entry.id != id) entry,
     ];
+    _tombstones = {..._tombstones, id};
     _scheduleSave();
   }
 
@@ -105,6 +114,10 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
   void addEntry(MoodEntry entry) {
     state = [...state, entry]
       ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    // Undoing a delete resurrects the entry — drop its tombstone.
+    if (_tombstones.contains(entry.id)) {
+      _tombstones = _tombstones.where((t) => t != entry.id).toSet();
+    }
     _scheduleSave();
   }
 
@@ -113,21 +126,28 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
   /// Returns the previous list so the caller can offer Undo.
   List<MoodEntry> restoreAll(List<MoodEntry> entries) {
     final previous = state;
-    state = [...entries]
-      ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    final live = [
+      for (final entry in entries)
+        if (!entry.isDeleted) entry,
+    ]..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
+    state = live;
+    // Restored entries must not be re-deleted by a stale tombstone.
+    _tombstones = _tombstones
+        .difference(live.map((e) => e.id).toSet());
     _scheduleSave();
     return previous;
   }
 
   void clear() {
     state = const [];
+    _tombstones = const {};
     _scheduleSave();
   }
 }
 
 final moodEntriesProvider =
     StateNotifierProvider<MoodEntriesNotifier, List<MoodEntry>>(
-  (ref) => MoodEntriesNotifier(ref),
+  (ref) => MoodEntriesNotifier(ref, ref.watch(moodRepositoryProvider)),
 );
 
 /// The most recent 7 entries, in newest-first order.

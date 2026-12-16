@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'data/app_settings_repository.dart';
+import 'data/repositories_provider.dart';
 import 'screens/mood_home_screen.dart';
 import 'screens/onboarding_screen.dart';
-import 'state/app_prefs.dart';
 import 'state/onboarding_provider.dart';
 import 'state/theme_mode_provider.dart';
 
@@ -20,8 +21,9 @@ Future<void> main() async {
 
   // Hydrate before the first frame so the right theme and the right entry
   // screen (onboarding vs. home) show immediately — no flicker.
-  final initialTheme = await AppPrefs.loadThemeMode();
-  final onboardingDone = await AppPrefs.loadOnboardingDone();
+  final appSettings = SharedPrefsAppSettingsRepository();
+  final initialTheme = await appSettings.loadThemeMode();
+  final onboardingDone = await appSettings.loadOnboardingDone();
 
   Widget app() => ProviderScope(
         overrides: [
@@ -86,7 +88,7 @@ class MoodiaryApp extends ConsumerWidget {
                 // Flip the flag so the app rebuilds to the home screen, and
                 // persist it so it isn't shown again.
                 ref.read(onboardingCompletedProvider.notifier).state = true;
-                AppPrefs.saveOnboardingDone();
+                ref.read(appSettingsRepositoryProvider).saveOnboardingDone();
               },
             ),
     );

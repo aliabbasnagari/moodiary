@@ -86,6 +86,22 @@ twice.
 (Auth + Firestore). Either works; pick one and encode it in an
 `AuthBackend` abstraction so the UI never talks to the SDK directly.
 
+**Status (2026-12-16) — decided: Supabase** (self-hostable Postgres, RLS
+enforces per-user isolation server-side, SQL fits the relational mood data,
+free tier covers beta). ✅ Repository layer shipped: `MoodRepository` /
+`GoalRepository` / `AppSettingsRepository` interfaces in `lib/data/` with
+SharedPreferences implementations, injected via Riverpod providers; all
+notifiers rewired — zero behavior change. ✅ Sync-ready model: UUID v4 entry
+ids, `updatedAt` (LWW cursor), `deletedAt` tombstones persisted separately
+(`mood_tombstones_v1`); undo + backup-restore clear stale tombstones;
+serializer v2 stays backward-compatible with v1 payloads. ✅ `AuthBackend` /
+`SyncBackend` interfaces with `LocalOnlyAuthBackend` + `NoOpSyncBackend` —
+app is 100% functional offline with no account. Suite: 132 tests green.
+⏳ Remaining (account-bound): Supabase project + SDK behind the interfaces,
+sync engine (offline write queue, pull/merge, idempotent retries), auth UI
+with `flutter_secure_storage`, migration/device-link flow, account-deletion
+UI.
+
 | Item | Size | Detail |
 |---|---|---|
 | Repository layer | L | Introduce `MoodRepository` / `GoalRepository` / `PrefsRepository` interfaces; rewire existing providers (`mood_entries_provider.dart` etc.) to them. Local implementation = today's SharedPreferences (keeps the app fully functional offline and free). This refactor is the keystone of the whole phase. |

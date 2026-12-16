@@ -3,7 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../state/app_prefs.dart';
+import '../data/repositories_provider.dart';
 import '../state/reminder_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
@@ -80,7 +80,7 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
               HapticFeedback.selectionClick();
               final next = isDark ? ThemeMode.light : ThemeMode.dark;
               ref.read(themeModeProvider.notifier).state = next;
-              AppPrefs.saveThemeMode(next);
+              ref.read(appSettingsRepositoryProvider).saveThemeMode(next);
             },
           ),
           IconButton(

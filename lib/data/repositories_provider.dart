@@ -1,0 +1,29 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app_settings_repository.dart';
+import 'auth_backend.dart';
+import 'goal_repository.dart';
+import 'mood_repository.dart';
+import 'sync_backend.dart';
+
+/// Dependency-injection seams for the data layer.
+///
+/// Everything defaults to the local SharedPreferences implementations, so
+/// the app is 100% functional offline with no account. Tests (and future
+/// sync builds) override these instead of touching storage directly.
+final moodRepositoryProvider =
+    Provider<MoodRepository>((ref) => SharedPrefsMoodRepository());
+
+final goalRepositoryProvider =
+    Provider<GoalRepository>((ref) => SharedPrefsGoalRepository());
+
+final appSettingsRepositoryProvider = Provider<AppSettingsRepository>(
+    (ref) => SharedPrefsAppSettingsRepository());
+
+/// Cloud backends — local-only until a Supabase project is wired in
+/// (see auth_backend.dart for the decision rationale).
+final authBackendProvider =
+    Provider<AuthBackend>((ref) => const LocalOnlyAuthBackend());
+
+final syncBackendProvider =
+    Provider<SyncBackend>((ref) => const NoOpSyncBackend());
