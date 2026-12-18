@@ -17,7 +17,7 @@ abstract interface class SyncBackend {
   /// retries of the same payload are the norm, not the exception.
   Future<void> push({
     required List<MoodEntry> changedEntries,
-    required Set<String> tombstones,
+    required Map<String, DateTime> tombstones,
   });
 }
 
@@ -30,7 +30,10 @@ class SyncPullResult {
   });
 
   final List<MoodEntry> entries;
-  final Set<String> tombstones;
+
+  /// Id → deletion time; deletions converge when merged with `updatedAt`.
+  final Map<String, DateTime> tombstones;
+
   final DateTime serverTime;
 
   /// Epoch cursor = nothing known remotely yet.
@@ -55,6 +58,6 @@ class NoOpSyncBackend implements SyncBackend {
   @override
   Future<void> push({
     required List<MoodEntry> changedEntries,
-    required Set<String> tombstones,
+    required Map<String, DateTime> tombstones,
   }) async {}
 }

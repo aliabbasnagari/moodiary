@@ -77,9 +77,11 @@ void main() {
       final loggedAt = DateTime.fromMillisecondsSinceEpoch(
           DateTime.now().millisecondsSinceEpoch);
       final entry = MoodEntry(mood: Mood.sad, loggedAt: loggedAt, note: 'x');
+      final deletedAt =
+          DateTime.fromMillisecondsSinceEpoch(loggedAt.millisecondsSinceEpoch + 5000);
       final writer = SharedPrefsMoodRepository();
       await writer.saveEntries([entry]);
-      await writer.saveTombstones({'dead-id'});
+      await writer.saveTombstones({'dead-id': deletedAt});
 
       // A fresh repository instance simulates an app restart.
       final repo = SharedPrefsMoodRepository();
@@ -87,7 +89,7 @@ void main() {
       expect(loaded.single.id, entry.id);
       expect(loaded.single.note, 'x');
       expect(loaded.single.updatedAt, entry.updatedAt);
-      expect(await repo.loadTombstones(), {'dead-id'});
+      expect(await repo.loadTombstones(), {'dead-id': deletedAt});
     });
 
     test('goal repository round-trips', () async {
@@ -133,7 +135,7 @@ void main() {
       expect(restarted.read(moodEntriesProvider), isEmpty);
 
       final repo = SharedPrefsMoodRepository();
-      expect(await repo.loadTombstones(), {entry.id});
+      expect((await repo.loadTombstones()).keys, {entry.id});
       expect(await repo.loadEntries(), isEmpty);
     });
 

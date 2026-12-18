@@ -96,9 +96,13 @@ ids, `updatedAt` (LWW cursor), `deletedAt` tombstones persisted separately
 (`mood_tombstones_v1`); undo + backup-restore clear stale tombstones;
 serializer v2 stays backward-compatible with v1 payloads. ✅ `AuthBackend` /
 `SyncBackend` interfaces with `LocalOnlyAuthBackend` + `NoOpSyncBackend` —
-app is 100% functional offline with no account. Suite: 132 tests green.
+app is 100% functional offline with no account. ✅ Sync engine skeleton:
+`SyncEngine.syncOnce()` (pull → last-writer-wins merge by `updatedAt` →
+persist → push; idempotent, cursor-based), timestamped tombstones so deletes
+and undos converge across devices, `InMemorySyncBackend` for multi-device
+tests (8 sync scenarios; suite: 140 tests green).
 ⏳ Remaining (account-bound): Supabase project + SDK behind the interfaces,
-sync engine (offline write queue, pull/merge, idempotent retries), auth UI
+engine lifecycle hooks (sync on foreground/resume, persisted cursor), auth UI
 with `flutter_secure_storage`, migration/device-link flow, account-deletion
 UI.
 

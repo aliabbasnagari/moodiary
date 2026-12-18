@@ -25,7 +25,7 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
   final MoodRepository _repository;
   Timer? _saveTimer;
   bool _loading = true;
-  Set<String> _tombstones = const {};
+  Map<String, DateTime> _tombstones = const {};
 
   /// Restores previously saved entries from storage.
   Future<void> load() async {
@@ -106,17 +106,20 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
       for (final entry in state)
         if (entry.id != id) entry,
     ];
-    _tombstones = {..._tombstones, id};
+    _tombstones = {..._tombstones, id: DateTime.now()};
     _scheduleSave();
   }
 
   /// Re-inserts a previously removed entry (used by the snackbar "Undo").
+  ///
+  /// The restored copy is stamped "now" so the resurrection beats any
+  /// older tombstone during sync.
   void addEntry(MoodEntry entry) {
-    state = [...state, entry]
+    final revived = entry.copyWith(updatedAt: DateTime.now());
+    state = [...state, revived]
       ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
-    // Undoing a delete resurrects the entry — drop its tombstone.
-    if (_tombstones.contains(entry.id)) {
-      _tombstones = _tombstones.where((t) => t != entry.id).toSet();
+    if (_tombstones.containsKey(entry.id)) {
+      _tombstones = Map.of(_tombstones)..remove(entry.id);
     }
     _scheduleSave();
   }
@@ -132,8 +135,9 @@ class MoodEntriesNotifier extends StateNotifier<List<MoodEntry>> {
     ]..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
     state = live;
     // Restored entries must not be re-deleted by a stale tombstone.
-    _tombstones = _tombstones
-        .difference(live.map((e) => e.id).toSet());
+    final restoredIds = live.map((e) => e.id).toSet();
+    _tombstones = Map.of(_tombstones)
+      ..removeWhere((id, _) => restoredIds.contains(id));
     _scheduleSave();
     return previous;
   }

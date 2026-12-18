@@ -15,11 +15,12 @@ abstract interface class MoodRepository {
   /// Replaces the persisted entry list wholesale.
   Future<void> saveEntries(List<MoodEntry> entries);
 
-  /// Ids of entries deleted at some point — lets deletes converge across
-  /// devices during sync.
-  Future<Set<String>> loadTombstones();
+  /// Id → deletion time for entries deleted at some point — lets deletes
+  /// converge across devices during sync, and lets a newer edit (undo)
+  /// beat an older delete.
+  Future<Map<String, DateTime>> loadTombstones();
 
-  Future<void> saveTombstones(Set<String> ids);
+  Future<void> saveTombstones(Map<String, DateTime> tombstones);
 }
 
 /// [SharedPreferences]-backed [MoodRepository]. Storage failures are
@@ -53,22 +54,37 @@ class SharedPrefsMoodRepository implements MoodRepository {
   }
 
   @override
-  Future<Set<String>> loadTombstones() async {
+  Future<Map<String, DateTime>> loadTombstones() async {
     try {
       final prefs = await _instance();
       final raw = prefs.getStringList(tombstonesKey);
       if (raw == null) return const {};
-      return raw.toSet();
+      final result = <String, DateTime>{};
+      for (final item in raw) {
+        final sep = item.lastIndexOf('|');
+        if (sep <= 0) continue;
+        final millis = int.tryParse(item.substring(sep + 1));
+        if (millis == null) continue;
+        result[item.substring(0, sep)] =
+            DateTime.fromMillisecondsSinceEpoch(millis);
+      }
+      return result;
     } catch (_) {
       return const {};
     }
   }
 
   @override
-  Future<void> saveTombstones(Set<String> ids) async {
+  Future<void> saveTombstones(Map<String, DateTime> tombstones) async {
     try {
       final prefs = await _instance();
-      await prefs.setStringList(tombstonesKey, ids.toList());
+      await prefs.setStringList(
+        tombstonesKey,
+        [
+          for (final entry in tombstones.entries)
+            '${entry.key}|${entry.value.millisecondsSinceEpoch}',
+        ],
+      );
     } catch (_) {}
   }
 }

@@ -5,6 +5,7 @@ import 'auth_backend.dart';
 import 'goal_repository.dart';
 import 'mood_repository.dart';
 import 'sync_backend.dart';
+import 'sync_engine.dart';
 
 /// Dependency-injection seams for the data layer.
 ///
@@ -27,3 +28,10 @@ final authBackendProvider =
 
 final syncBackendProvider =
     Provider<SyncBackend>((ref) => const NoOpSyncBackend());
+
+/// Null-free by design: with the default [NoOpSyncBackend] every cycle
+/// short-circuits, so local-only mode never touches storage.
+final syncEngineProvider = Provider<SyncEngine>((ref) => SyncEngine(
+      backend: ref.watch(syncBackendProvider),
+      repository: ref.watch(moodRepositoryProvider),
+    ));
