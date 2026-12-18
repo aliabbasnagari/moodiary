@@ -143,6 +143,19 @@ forever; premium = sync + advanced intelligence + personalization.**
 - [ ] Paywall reachable from ≥3 natural moments (settings, insight card tap, sync prompt) with ≤1 interruption per session
 - [ ] Revenue events in analytics; refund/cancel webhooks handled server-side
 
+**Status (2026-12-18):** ✅ Billing abstraction shipped: `BillingBackend`
+interface + `Entitlements` / `PremiumPlan` / `PurchaseOutcome`
+(`lib/data/billing_backend.dart`), `LocalOnlyBillingBackend` default —
+purchases unavailable, free forever (invariant #2). ✅
+`premiumEntitlementsProvider` (StreamProvider) + `isPremiumProvider` +
+`PremiumGate` widget (lock badge, paywall hook); `billingBackendProvider`
+DI override is the QA/debug premium path. Suite: 146 tests green (6 new).
+Tier design confirmed: single premium (~$3.99/mo or ~$29.99/yr, 7-day
+trial, yearly-first per risk register); data + export always free.
+⏳ Remaining (account-bound): RevenueCat project + keys, store-SDK backend
+implementation, `PaywallScreen`, wiring gates onto premium features
+(heatmap, insight cards), store listings + pricing tests.
+
 ---
 
 ## Phase 4 — Intelligence & health integration

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_settings_repository.dart';
 import 'auth_backend.dart';
+import 'billing_backend.dart';
 import 'goal_repository.dart';
 import 'mood_repository.dart';
 import 'sync_backend.dart';
@@ -28,6 +29,11 @@ final authBackendProvider =
 
 final syncBackendProvider =
     Provider<SyncBackend>((ref) => const NoOpSyncBackend());
+
+/// Billing — local-only (purchases unavailable, free forever) until the
+/// RevenueCat backend is wired in (PHASES.md Phase 3).
+final billingBackendProvider =
+    Provider<BillingBackend>((ref) => const LocalOnlyBillingBackend());
 
 /// Null-free by design: with the default [NoOpSyncBackend] every cycle
 /// short-circuits, so local-only mode never touches storage.
