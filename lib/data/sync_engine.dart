@@ -91,11 +91,13 @@ class SyncEngine {
     await repository.saveEntries(merged);
     await repository.saveTombstones(tombstones);
 
-    // Push only what the server hasn't seen: local entries newer than the
-    // cursor, plus the effective tombstone set so deletes converge.
+    // Push only what the server hasn't seen: local entries at or after the
+    // cursor (inclusive — a coarse clock can stamp the same tick twice, and
+    // a tied entry must not be stranded), plus the effective tombstone set
+    // so deletes converge.
     final changed = [
       for (final entry in localEntries)
-        if (entry.updatedAt.isAfter(_cursor)) entry,
+        if (!entry.updatedAt.isBefore(_cursor)) entry,
     ];
     await backend.push(changedEntries: changed, tombstones: tombstones);
 

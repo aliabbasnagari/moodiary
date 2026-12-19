@@ -159,3 +159,17 @@ final recentMoodEntriesProvider = Provider<List<MoodEntry>>((ref) {
   final all = ref.watch(moodEntriesProvider);
   return all.take(7).toList(growable: false);
 });
+
+/// The newest mood logged today, or null if nothing was logged today.
+///
+/// Entries are kept newest-first, so the first entry from today wins.
+final todayMoodProvider = Provider<Mood?>((ref) {
+  final now = DateTime.now();
+  for (final entry in ref.watch(moodEntriesProvider)) {
+    final at = entry.loggedAt;
+    if (at.year == now.year && at.month == now.month && at.day == now.day) {
+      return entry.mood;
+    }
+  }
+  return null;
+});

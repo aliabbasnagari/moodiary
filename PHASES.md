@@ -100,7 +100,9 @@ app is 100% functional offline with no account. ✅ Sync engine skeleton:
 `SyncEngine.syncOnce()` (pull → last-writer-wins merge by `updatedAt` →
 persist → push; idempotent, cursor-based), timestamped tombstones so deletes
 and undos converge across devices, `InMemorySyncBackend` for multi-device
-tests (8 sync scenarios; suite: 140 tests green).
+tests (8 sync scenarios; suite: 140 tests green). ✅ Cursor comparisons made
+inclusive (`>=`) — coarse clocks can stamp the same tick twice, and a tied
+entry must never be stranded between push and pull.
 ⏳ Remaining (account-bound): Supabase project + SDK behind the interfaces,
 engine lifecycle hooks (sync on foreground/resume, persisted cursor), auth UI
 with `flutter_secure_storage`, migration/device-link flow, account-deletion
@@ -176,6 +178,20 @@ correlated insight is not.
 - [ ] Coping tools reachable from a low-mood day and from the forecast card; completion tracked
 - [ ] AI summaries (if shipped) pass a guardrail test suite incl. crisis-escalation cases; every summary links the underlying data
 - [ ] All health data stays on-device unless the user explicitly enables AI summaries
+
+**Status (2026-12-18):** ✅ Coping library shipped: `CopingTool` (box
+breathing / 5-4-3-2-1 grounding / thought record) with curated static guides
+(`coping_content.dart` — offline, non-clinical), `CopingRepository` (daily
+completion counts + thought-record journal), `copingProvider` /
+`thoughtRecordsProvider` / `todayMoodProvider`. ✅ Screens: library, animated
+box breathing (CustomPainter circle, 4 rounds = one session), grounding
+checklist, thought-record form that saves to the journal **and** appends the
+balanced thought to today's entry note. ✅ Entry points per exit criteria:
+home support banner (only when today's mood is low, session-dismissible) and
+a "Feeling low? Try a coping tool" link on the forecast card; crisis
+resources one tap away. Suite: 160 tests green.
+⏳ Remaining: health platform integration, correlation engine, AI summaries
+(account/device-bound); copy polish in Phase 6.
 
 ---
 

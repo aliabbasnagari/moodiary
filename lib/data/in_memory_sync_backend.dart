@@ -40,8 +40,10 @@ class InMemorySyncBackend implements SyncBackend {
     _serverTime = DateTime.now();
     return SyncPullResult(
       entries: [
+        // Inclusive filter: a push stamped with the same tick as a previous
+        // pull's cursor must not be stranded (coarse clocks make ties real).
         for (final entry in _entries.values)
-          if (entry.updatedAt.isAfter(since)) entry,
+          if (!entry.updatedAt.isBefore(since)) entry,
       ],
       tombstones: {..._tombstones},
       serverTime: _serverTime,

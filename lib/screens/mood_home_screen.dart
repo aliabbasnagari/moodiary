@@ -7,6 +7,7 @@ import '../data/repositories_provider.dart';
 import '../state/reminder_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
+import '../widgets/coping_support_banner.dart';
 import '../widgets/export_dialog.dart';
 import '../widgets/reveal.dart';
 import '../widgets/forecast_accuracy_card.dart';
@@ -188,8 +189,9 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
           const SizedBox(height: 16),
           const Reveal(index: 1, child: TodayCard()),
           const Reveal(index: 2, child: MoodNudgeBanner()),
+          const Reveal(index: 3, child: CopingSupportBanner()),
           Reveal(
-            index: 3,
+            index: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -211,12 +213,12 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
             ),
           ),
           const SizedBox(height: 24),
-          const Reveal(index: 4, child: GoalProgressCard()),
-          const Reveal(index: 5, child: MoodForecastCard()),
-          const Reveal(index: 6, child: ForecastAccuracyCard()),
+          const Reveal(index: 5, child: GoalProgressCard()),
+          const Reveal(index: 6, child: MoodForecastCard()),
+          const Reveal(index: 7, child: ForecastAccuracyCard()),
           const SizedBox(height: 16),
           Reveal(
-            index: 7,
+            index: 8,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

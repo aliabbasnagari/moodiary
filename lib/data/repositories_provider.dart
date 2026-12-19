@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app_settings_repository.dart';
 import 'auth_backend.dart';
 import 'billing_backend.dart';
+import 'coping_repository.dart';
 import 'goal_repository.dart';
 import 'mood_repository.dart';
 import 'sync_backend.dart';
@@ -21,6 +22,9 @@ final goalRepositoryProvider =
 
 final appSettingsRepositoryProvider = Provider<AppSettingsRepository>(
     (ref) => SharedPrefsAppSettingsRepository());
+
+final copingRepositoryProvider =
+    Provider<CopingRepository>((ref) => SharedPrefsCopingRepository());
 
 /// Cloud backends — local-only until a Supabase project is wired in
 /// (see auth_backend.dart for the decision rationale).

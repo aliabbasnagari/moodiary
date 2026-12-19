@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/mood_forecast_provider.dart';
+import '../screens/coping_library_screen.dart';
 import 'app_card.dart';
 
 /// A card that forecasts today's mood from recent patterns.
@@ -137,6 +138,26 @@ class MoodForecastCard extends ConsumerWidget {
                       .labelSmall
                       ?.copyWith(color: context.onSurfaceMuted),
                 ),
+                // A natural, non-pushy moment to offer the coping library
+                // when today's forecast is low (PHASES.md Phase 4).
+                if (forecast.score < 0.35) ...[
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CopingLibraryScreen(),
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: color,
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerLeft,
+                    ),
+                    child: const Text('Feeling low? Try a coping tool'),
+                  ),
+                ],
               ],
             ),
           ),
