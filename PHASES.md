@@ -213,6 +213,19 @@ resources one tap away. Suite: 160 tests green.
 - [ ] Widgets update within 15 min of a log; quick-log works from cold start
 - [ ] Push opt-in ≥30% of premium users with unsubscribe rate <5%
 
+**Status (2026-12-21):** ✅ Streak protection shipped — derived "streak
+freeze" model (no wallet state to desync): when the weekly goal is met in a
+calendar week (Mon–Sun), missed days inside that week become grace days that
+keep a live streak alive without inflating its length; applied to current
+and longest streaks (`MoodStats.compute(weeklyGoal:)` + `protectedDays`),
+fed from the user's goal via `moodStatsProvider`. The streak hero shows a
+freeze chip ("N missed days covered — your weekly goal kept the streak
+alive"). Also fixed a latent timeline overflow the new fixtures exposed: the
+date chip now ellipsizes instead of overflowing the card under long labels
+or large text scales. Suite: 166 tests green.
+⏳ Remaining: smart reminders + onboarding personalization (local); push
+digests + referral loop (account-bound); home-screen widgets (device/plugin).
+
 ---
 
 ## Phase 6 — Scale & polish (ongoing)

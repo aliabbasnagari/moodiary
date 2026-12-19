@@ -2,8 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:moodiary/models/goal.dart';
 import 'package:moodiary/models/mood.dart';
+import 'package:moodiary/models/mood_entry_serializers.dart';
 import 'package:moodiary/models/trigger.dart';
+import 'package:moodiary/state/achievements_provider.dart';
+import 'package:moodiary/state/goals_provider.dart';
 import 'package:moodiary/state/highlights_provider.dart';
 import 'package:moodiary/state/mood_entries_provider.dart';
 import 'package:moodiary/state/mood_forecast_provider.dart';
@@ -150,6 +154,37 @@ void main() {
 
       // Let the accuracy-recording side effect finish before disposal.
       await Future<void>.delayed(const Duration(milliseconds: 600));
+    });
+  });
+
+  group('moodStatsProvider streak protection', () {
+    test('the weekly goal feeds grace-day protection', () async {
+      final now = DateTime.now();
+      DateTime day(int offset) =>
+          DateTime(now.year, now.month, now.day + offset, 8);
+
+      SharedPreferences.setMockInitialValues({
+        // Weekly target 1: any week containing a log covers its missed days.
+        'mood_goal_v1': const Goal(weeklyTarget: 1).encode(),
+        'mood_entries_v1': MoodEntrySerializers.encode([
+          MoodEntry(mood: Mood.happy, loggedAt: day(0)),
+          MoodEntry(mood: Mood.happy, loggedAt: day(-1)),
+          MoodEntry(mood: Mood.happy, loggedAt: day(-3)),
+        ]),
+      });
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      // Providers are lazy — read them to kick off the loads, then let the
+      // microtask chains finish.
+      container.read(moodEntriesProvider);
+      container.read(goalsProvider);
+      await Future<void>.delayed(Duration.zero);
+
+      final stats = container.read(moodStatsProvider);
+      // day(-2) is a covered gap; the run continues through it to day(-3).
+      expect(stats.currentStreak, greaterThanOrEqualTo(3));
+      expect(stats.protectedDays, greaterThanOrEqualTo(1));
     });
   });
 }

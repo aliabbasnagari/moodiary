@@ -15,6 +15,7 @@ MoodStats _stats({
     MoodStats(
       currentStreak: currentStreak,
       longestStreak: longestStreak,
+      protectedDays: 0,
       totalDaysLogged: totalDaysLogged,
       totalEntries: totalEntries,
       distinctMoods: distinctMoods,

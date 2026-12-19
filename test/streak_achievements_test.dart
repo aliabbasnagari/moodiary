@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:moodiary/main.dart';
+import 'package:moodiary/models/goal.dart';
 import 'package:moodiary/models/mood.dart';
+import 'package:moodiary/models/mood_entry_serializers.dart';
 import 'package:moodiary/widgets/streak_achievements_card.dart';
 
 Future<void> _logMood(WidgetTester tester, {Mood mood = Mood.happy}) async {
@@ -78,5 +80,29 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Log 25 moods in total.'), findsNothing);
+  });
+
+  testWidgets('streak hero shows the freeze chip for covered days',
+      (tester) async {
+    final now = DateTime.now();
+    DateTime day(int offset) =>
+        DateTime(now.year, now.month, now.day + offset, 8);
+
+    // Weekly target 1 covers the gap at day(-2); the run continues.
+    SharedPreferences.setMockInitialValues({
+      'mood_goal_v1': const Goal(weeklyTarget: 1).encode(),
+      'mood_entries_v1': MoodEntrySerializers.encode([
+        MoodEntry(mood: Mood.happy, loggedAt: day(0)),
+        MoodEntry(mood: Mood.happy, loggedAt: day(-1)),
+        MoodEntry(mood: Mood.happy, loggedAt: day(-3)),
+      ]),
+    });
+
+    await tester.pumpWidget(const ProviderScope(child: MoodiaryApp()));
+    await tester.pumpAndSettle();
+    await _openStatsTab(tester);
+
+    expect(find.textContaining('covered'), findsOneWidget);
+    expect(find.byIcon(Icons.ac_unit), findsOneWidget);
   });
 }

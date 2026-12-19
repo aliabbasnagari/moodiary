@@ -11,6 +11,7 @@ class MoodStats {
   const MoodStats({
     required this.currentStreak,
     required this.longestStreak,
+    required this.protectedDays,
     required this.totalDaysLogged,
     required this.totalEntries,
     required this.distinctMoods,
@@ -24,6 +25,11 @@ class MoodStats {
 
   /// The longest run of consecutive logged days, all time.
   final int longestStreak;
+
+  /// Missed days inside the current streak that weekly-goal protection
+  /// ("streak freezes") covered. They extend the run's span but never add
+  /// to its length.
+  final int protectedDays;
 
   /// Number of distinct calendar days with at least one entry.
   final int totalDaysLogged;
@@ -43,6 +49,7 @@ class MoodStats {
   static const MoodStats empty = MoodStats(
     currentStreak: 0,
     longestStreak: 0,
+    protectedDays: 0,
     totalDaysLogged: 0,
     totalEntries: 0,
     distinctMoods: 0,
@@ -52,7 +59,14 @@ class MoodStats {
 
   /// Computes [MoodStats] from [entries]. [now] defaults to the current time
   /// but is injectable for deterministic tests.
-  factory MoodStats.compute(List<MoodEntry> entries, {DateTime? now}) {
+  ///
+  /// [weeklyGoal] enables streak protection (PHASES.md Phase 5): when the
+  /// user met their weekly logging goal in a calendar week (Mon–Sun), missed
+  /// days inside that week become grace days — they keep a live streak alive
+  /// without counting toward its length. Null (or < 1) disables protection,
+  /// which keeps the pre-Phase-5 behavior for callers that don't opt in.
+  factory MoodStats.compute(List<MoodEntry> entries,
+      {DateTime? now, int? weeklyGoal}) {
     if (entries.isEmpty) return empty;
     final reference = now ?? DateTime.now();
 
@@ -70,9 +84,11 @@ class MoodStats {
       if (hasText) noted++;
     }
 
+    final current = _currentStreak(dayKeys, reference, weeklyGoal);
     return MoodStats(
-      currentStreak: _currentStreak(dayKeys, reference),
-      longestStreak: _longestStreak(dayKeys),
+      currentStreak: current.streak,
+      longestStreak: _longestStreak(dayKeys, weeklyGoal),
+      protectedDays: current.protected,
       totalDaysLogged: dayKeys.length,
       totalEntries: entries.length,
       distinctMoods: moods.length,
@@ -81,14 +97,6 @@ class MoodStats {
     );
   }
 }
-
-/// Whole-day index (days since the Unix epoch) for a calendar date.
-///
-/// Uses a UTC-midnight [DateTime] so daylight-saving transitions can't make
-/// two adjacent calendar days differ by 23 or 25 hours.
-int _epochDay(DateTime d) =>
-    DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/
-    const Duration(days: 1).inMilliseconds;
 
 DateTime _parseDayKey(String key) {
   final parts = key.split('-');
@@ -99,7 +107,25 @@ DateTime _parseDayKey(String key) {
   );
 }
 
-int _currentStreak(Set<String> dayKeys, DateTime reference) {
+/// True when the Mon–Sun week containing [day] has at least [weeklyGoal]
+/// logged days — the "streak freeze" rule. A goal below 1 never protects
+/// (it would make every logged week cover itself, forever).
+bool _weekGoalMet(Set<String> dayKeys, DateTime day, int? weeklyGoal) {
+  if (weeklyGoal == null || weeklyGoal < 1) return false;
+  final monday = DateTime(day.year, day.month, day.day - (day.weekday - 1));
+  var logged = 0;
+  for (var i = 0; i < 7; i++) {
+    final d = DateTime(monday.year, monday.month, monday.day + i);
+    if (dayKeys.contains(dayKeyOf(d))) logged++;
+  }
+  return logged >= weeklyGoal;
+}
+
+({int streak, int protected}) _currentStreak(
+  Set<String> dayKeys,
+  DateTime reference,
+  int? weeklyGoal,
+) {
   final todayKey = dayKeyOf(reference);
   final yesterday = DateTime(reference.year, reference.month, reference.day - 1);
   final yesterdayKey = dayKeyOf(yesterday);
@@ -111,29 +137,53 @@ int _currentStreak(Set<String> dayKeys, DateTime reference) {
   } else if (dayKeys.contains(yesterdayKey)) {
     anchor = yesterdayKey;
   } else {
-    return 0;
+    return (streak: 0, protected: 0);
   }
 
   var streak = 0;
+  var protectedDays = 0;
   var cursor = _parseDayKey(anchor);
-  while (dayKeys.contains(dayKeyOf(cursor))) {
-    streak++;
+  while (true) {
+    if (dayKeys.contains(dayKeyOf(cursor))) {
+      streak++;
+    } else if (_weekGoalMet(dayKeys, cursor, weeklyGoal)) {
+      // Grace day: covered by a met weekly goal — the run continues, but
+      // the missed day doesn't count toward its length.
+      protectedDays++;
+    } else {
+      break;
+    }
     cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
   }
-  return streak;
+  return (streak: streak, protected: protectedDays);
 }
 
-int _longestStreak(Set<String> dayKeys) {
-  final numbers = dayKeys.map((k) => _epochDay(_parseDayKey(k))).toList()
+int _longestStreak(Set<String> dayKeys, int? weeklyGoal) {
+  final dates = dayKeys.map(_parseDayKey).toList()
     ..sort((a, b) => b.compareTo(a));
 
   var longest = 0;
   var run = 0;
-  int? previous;
-  for (final n in numbers) {
-    run = (previous != null && previous - n == 1) ? run + 1 : 1;
+  DateTime? previous;
+  for (final d in dates) {
+    if (previous != null) {
+      // Every missed day between d and previous must be covered for the
+      // run to continue across the gap.
+      var covered = true;
+      var cursor = DateTime(previous.year, previous.month, previous.day - 1);
+      while (cursor.isAfter(d)) {
+        if (!_weekGoalMet(dayKeys, cursor, weeklyGoal)) {
+          covered = false;
+          break;
+        }
+        cursor = DateTime(cursor.year, cursor.month, cursor.day - 1);
+      }
+      run = covered ? run + 1 : 1;
+    } else {
+      run = 1;
+    }
     if (run > longest) longest = run;
-    previous = n;
+    previous = d;
   }
   return longest;
 }

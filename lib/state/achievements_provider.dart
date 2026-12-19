@@ -3,14 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/achievement.dart';
 import '../models/mood_stats.dart';
+import 'goals_provider.dart';
 import 'mood_entries_provider.dart';
 
 const _kCelebratedKey = 'celebrated_achievements_v1';
 
 /// Derived mood statistics, recomputed whenever entries change.
+///
+/// The user's weekly goal feeds streak protection: met weeks cover missed
+/// days as grace days (see [MoodStats.compute]).
 final moodStatsProvider = Provider<MoodStats>((ref) {
   final entries = ref.watch(moodEntriesProvider);
-  return MoodStats.compute(entries);
+  final goal = ref.watch(goalsProvider);
+  return MoodStats.compute(entries, weeklyGoal: goal.weeklyTarget);
 });
 
 /// Every achievement with its live progress.

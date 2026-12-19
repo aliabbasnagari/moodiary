@@ -58,6 +58,7 @@ class StreakAchievementsCard extends ConsumerWidget {
           const SizedBox(height: 12),
           _StreakHero(
             currentStreak: stats.currentStreak,
+            protectedDays: stats.protectedDays,
             loggedToday: loggedToday,
           ),
           if (newlyUnlocked.isNotEmpty) ...[
@@ -112,10 +113,12 @@ class StreakAchievementsCard extends ConsumerWidget {
 class _StreakHero extends StatelessWidget {
   const _StreakHero({
     required this.currentStreak,
+    required this.protectedDays,
     required this.loggedToday,
   });
 
   final int currentStreak;
+  final int protectedDays;
   final bool loggedToday;
 
   @override
@@ -147,34 +150,61 @@ class _StreakHero extends StatelessWidget {
           width: 2,
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.local_fire_department,
-            color: active ? const Color(0xFFE64A19) : context.onSurfaceFaint,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$currentStreak day${currentStreak == 1 ? '' : 's'} in a row',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              Icon(
+                Icons.local_fire_department,
+                color: active ? const Color(0xFFE64A19) : context.onSurfaceFaint,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$currentStreak day${currentStreak == 1 ? '' : 's'} in a row',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      status,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: context.onSurfaceMuted),
+                    ),
+                  ],
                 ),
-                Text(
-                  status,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: context.onSurfaceMuted),
+              ),
+            ],
+          ),
+          // Streak-freeze moment: weekly-goal protection kept the run alive
+          // across a missed day (PHASES.md Phase 5).
+          if (protectedDays > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.ac_unit, size: 14, color: Color(0xFF4A90E2)),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    protectedDays == 1
+                        ? '1 missed day covered — your weekly goal kept the streak alive.'
+                        : '$protectedDays missed days covered — your weekly goal kept the streak alive.',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: const Color(0xFF4A90E2)),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );
