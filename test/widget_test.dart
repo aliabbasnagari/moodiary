@@ -607,6 +607,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('See your patterns'), findsOneWidget);
 
+    // The personalization step, then complete.
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make it yours'), findsOneWidget);
+
     await tester.tap(find.text('Start my diary'));
     await tester.pumpAndSettle();
 

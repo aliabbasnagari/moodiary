@@ -222,9 +222,23 @@ fed from the user's goal via `moodStatsProvider`. The streak hero shows a
 freeze chip ("N missed days covered — your weekly goal kept the streak
 alive"). Also fixed a latent timeline overflow the new fixtures exposed: the
 date chip now ellipsizes instead of overflowing the card under long labels
-or large text scales. Suite: 166 tests green.
-⏳ Remaining: smart reminders + onboarding personalization (local); push
-digests + referral loop (account-bound); home-screen widgets (device/plugin).
+or large text scales. ✅ Smart reminders shipped:
+`LogSchedule.learnTypicalMinutes` — pure, wrap-safe (circular-mean) learning
+of the typical logging time from entry timestamps, with evidence gates
+(≥5 entries, ≥3 distinct days, 30-day lookback, concentration floor) and a
+15-minute snap; `typicalLogTimeProvider` maps it to a `TimeOfDay`, and the
+shared reminder body proposes "You usually log around X" with one-tap apply
+while keeping the manual picker (premium gating activates with RevenueCat).
+✅ Onboarding personalization shipped: a fourth "Make it yours" page in the
+existing 3-page flow — goal-focus chips (daily vs. weekly, written straight
+to `goalsProvider`), a reminder opt-in switch (applied on "Start my diary"
+via `whenLoaded` so the OS permission prompt lands at a decided moment and
+never clobbers the persisted load), and a Light/Dark/System theme pick
+(`AppSettingsRepository` now persists all three modes; old two-value payloads
+keep parsing). Everything stays editable later in Settings; Skip changes
+nothing. Suite: 176 tests green.
+⏳ Remaining: push digests + referral loop (account-bound); home-screen
+widgets (device/plugin).
 
 ---
 

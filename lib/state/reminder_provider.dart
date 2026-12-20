@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/log_schedule.dart';
 import '../services/reminder_service.dart';
+import 'mood_entries_provider.dart';
 
 const String _kEnabledKey = 'reminder_enabled';
 const String _kHourKey = 'reminder_hour';
@@ -122,4 +124,18 @@ class ReminderNotifier extends StateNotifier<ReminderSettings> {
 final reminderProvider =
     StateNotifierProvider<ReminderNotifier, ReminderSettings>((ref) {
   return ReminderNotifier();
+});
+
+/// The user's learned typical logging time, or null until there's enough
+/// evidence (see [LogSchedule]).
+///
+/// Phase 5 marks smart reminders as premium; the gate activates together
+/// with the RevenueCat backend — until then the suggestion is offered to
+/// everyone rather than showing a lock nobody can open.
+final typicalLogTimeProvider = Provider<TimeOfDay?>((ref) {
+  final entries = ref.watch(moodEntriesProvider);
+  final minutes =
+      LogSchedule.learnTypicalMinutes([for (final e in entries) e.loggedAt]);
+  if (minutes == null) return null;
+  return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
 });

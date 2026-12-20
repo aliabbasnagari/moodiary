@@ -76,11 +76,24 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
     );
   }
 
+  /// Applies the learned typical time — the manual picker stays available,
+  /// so this is a suggestion, never an override (PHASES.md Phase 5).
+  Future<void> _applySuggestion(TimeOfDay time) async {
+    await ref.read(reminderProvider.notifier).setTime(time);
+    if (!mounted) return;
+    _setStatus('Reminder time set to ${time.format(context)}.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(reminderProvider);
+    final suggestion = ref.watch(typicalLogTimeProvider);
     final timeLabel = settings.time.format(context);
     final status = _status;
+
+    // Only worth offering when it would actually move the reminder.
+    final suggestionDiffers = suggestion != null &&
+        _minutesApart(settings.time, suggestion) > 30;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -127,6 +140,40 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
           ),
           onTap: settings.busy ? null : _pickTime,
         ),
+        if (suggestion != null && suggestionDiffers) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                Icons.auto_awesome,
+                size: 16,
+                color: context.onSurfaceMuted,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'You usually log around ${suggestion.format(context)}.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.onSurfaceMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: settings.busy
+                  ? null
+                  : () => _applySuggestion(suggestion),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+              ),
+              child: const Text('Use this time'),
+            ),
+          ),
+        ],
         if (status != null) ...[
           const SizedBox(height: 4),
           Text(
@@ -151,4 +198,11 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
       ],
     );
   }
+}
+
+/// Shortest distance between two times on a 24h clock, in minutes
+/// (11:50 PM and 12:10 AM are 20 apart, not 1420).
+int _minutesApart(TimeOfDay a, TimeOfDay b) {
+  final diff = (a.hour * 60 + a.minute - (b.hour * 60 + b.minute)).abs();
+  return diff > 720 ? 1440 - diff : diff;
 }

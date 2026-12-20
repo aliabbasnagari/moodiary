@@ -26,9 +26,11 @@ class SharedPrefsAppSettingsRepository implements AppSettingsRepository {
   Future<ThemeMode> loadThemeMode() async {
     try {
       final prefs = await _instance();
-      return prefs.getString(themeModeKey) == 'dark'
-          ? ThemeMode.dark
-          : ThemeMode.light;
+      return switch (prefs.getString(themeModeKey)) {
+        'dark' => ThemeMode.dark,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.light,
+      };
     } catch (_) {
       return ThemeMode.light;
     }
@@ -38,8 +40,9 @@ class SharedPrefsAppSettingsRepository implements AppSettingsRepository {
   Future<void> saveThemeMode(ThemeMode mode) async {
     try {
       final prefs = await _instance();
-      await prefs.setString(
-          themeModeKey, mode == ThemeMode.dark ? 'dark' : 'light');
+      // mode.name is 'light' | 'dark' | 'system' — old two-value payloads
+      // keep parsing, so this stays backward-compatible.
+      await prefs.setString(themeModeKey, mode.name);
     } catch (_) {}
   }
 
