@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/feature_flags.dart';
 import '../services/reminder_service.dart';
+import '../state/entitlements_provider.dart';
+import '../state/feature_flags_provider.dart';
 import '../state/reminder_provider.dart';
 import 'app_card.dart';
 
@@ -95,6 +98,16 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
     final suggestionDiffers = suggestion != null &&
         _minutesApart(settings.time, suggestion) > 30;
 
+    // Smart reminders are a premium perk (PHASES.md Phase 3/5). The
+    // premiumGatesEnabled flag stays off until the paywall exists, so
+    // everyone sees the suggestion today; once gating activates, it
+    // hides from non-premium users instead of showing a lock nobody
+    // can open.
+    final suggestionAllowed = !ref
+            .watch(featureFlagsProvider)
+            .isEnabled(AppFlag.premiumGatesEnabled) ||
+        ref.watch(isPremiumProvider);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +153,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
           ),
           onTap: settings.busy ? null : _pickTime,
         ),
-        if (suggestion != null && suggestionDiffers) ...[
+        if (suggestionAllowed && suggestion != null && suggestionDiffers) ...[
           const SizedBox(height: 4),
           Row(
             children: [

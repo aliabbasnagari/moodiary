@@ -272,9 +272,19 @@ overflowing. Phone-width rendering is pixel-identical to before (all
 thresholds sit above the 800dp test surface), so the existing suite needed
 no changes; `test/large_screen_test.dart` covers the wide stats grid, wide
 Settings, single-column fallbacks at phone and foldable widths, and the
-reading-column caps. Suite: 181 tests green.
-⏳ Remaining: localization extraction (dedicated L refactor), feature flags
-+ A/B, performance pass, beta/release channels (store consoles).
+reading-column caps. ✅ Feature flags + A/B shipped: lightweight in-app flag
+service (`lib/data/feature_flags.dart` + `featureFlagsProvider`) — three
+layers (persisted QA overrides > `--dart-define=FLAGS=` > safe defaults, all
+off by default so invariant #2 holds by construction), plus stable per-install
+experiment assignment (persisted install id + FNV-1a hash, sticky across
+launches) with `paywallVariant` registered for the future paywall. First
+consumer wired: `premiumGatesEnabled` hides the smart-reminder suggestion for
+non-premium users once gating activates (off today = shipped behaviour;
+flag-on/premium/free paths all tested). Documented in RELEASE.md §4. Suite:
+193 tests green.
+⏳ Remaining: localization extraction (dedicated L refactor — needs a
+translation-policy decision for ES/DE/HI), performance pass, beta/release
+channels (store consoles).
 
 ---
 

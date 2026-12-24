@@ -41,6 +41,18 @@ follow them rather than re-litigating.
 - Source of truth is `lib/screens/legal_screens.dart`; when it changes, update
   `docs/*.html` to match (including the effective date).
 
+### 4. Feature flags & experiments
+- Build-time overrides: `--dart-define=FLAGS=premiumGatesEnabled=true`
+  (comma-separated `name=value` pairs; `1`/`true` are on, anything else off).
+  Unknown names are ignored. No define → every flag keeps its safe default
+  (all off = today's shipped behaviour).
+- Flag definitions live in `lib/data/feature_flags.dart`; QA overrides can be
+  persisted per-device (`feature_flag_overrides_v1` in SharedPreferences) for
+  testing without a special build.
+- A/B experiments assign a stable variant per install (persisted install id +
+  hash); see `kRegisteredExperiments`. Flip `premiumGatesEnabled` only once
+  the RevenueCat backend and paywall ship — never show a lock nobody can open.
+
 ## Every release
 
 - [ ] Bump `pubspec.yaml` version (`X.Y.Z+build`); increment the build number
