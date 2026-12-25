@@ -29,6 +29,10 @@ follow them rather than re-litigating.
 - Builds include crash reporting only with the define:
   `flutter build appbundle --release --dart-define=SENTRY_DSN=https://<key>@<host>/<id>`
 - No define → Sentry stays fully disabled (no network, no secrets in repo).
+- With the DSN, performance + startup traces run at 20% sampling
+  (`tracesSampleRate` in `main.dart`). Cold-start budget: first frame < 2s on
+  a mid-range Android — watch the startup traces in Sentry's Performance tab
+  before promoting a build.
 - Privacy rule: crash reports must never carry mood data. `sendDefaultPii`
   is off in `main.dart`; keep it that way and don't add breadcrumbs with
   entry content.

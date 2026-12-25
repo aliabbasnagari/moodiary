@@ -120,11 +120,11 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
         onChanged: (v) => widget.ref
             .read(journalFilterProvider.notifier)
             .update((f) => f.copyWith(query: v)),
-        decoration: InputDecoration(
+        decoration: const InputDecoration(
           hintText: 'Search notes or responses…',
-          prefixIcon: const Icon(Icons.search, size: 18),
+          prefixIcon: Icon(Icons.search, size: 18),
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          contentPadding: EdgeInsets.symmetric(vertical: 8),
           border: InputBorder.none,
         ),
       ),

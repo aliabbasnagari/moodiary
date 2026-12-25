@@ -59,18 +59,23 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _progress,
-      child: AnimatedBuilder(
-        animation: _progress,
-        builder: (context, child) {
-          final t = _progress.value;
-          return Transform.translate(
-            offset: Offset(widget.slide.dx * (1 - t), widget.slide.dy * (1 - t)),
-            child: child,
-          );
-        },
-        child: widget.child,
+    // The stagger cascade animates opacity + translate for every card at
+    // once; the boundary keeps each animation's repaints inside its own
+    // layer instead of dirtying the whole screen every frame.
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: _progress,
+        child: AnimatedBuilder(
+          animation: _progress,
+          builder: (context, child) {
+            final t = _progress.value;
+            return Transform.translate(
+              offset: Offset(widget.slide.dx * (1 - t), widget.slide.dy * (1 - t)),
+              child: child,
+            );
+          },
+          child: widget.child,
+        ),
       ),
     );
   }

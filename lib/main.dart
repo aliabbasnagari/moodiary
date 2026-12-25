@@ -20,10 +20,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Hydrate before the first frame so the right theme and the right entry
-  // screen (onboarding vs. home) show immediately — no flicker.
+  // screen (onboarding vs. home) show immediately — no flicker. The two
+  // loads run concurrently: one storage round-trip, not two.
   final appSettings = SharedPrefsAppSettingsRepository();
-  final initialTheme = await appSettings.loadThemeMode();
-  final onboardingDone = await appSettings.loadOnboardingDone();
+  final (initialTheme, onboardingDone) =
+      await (appSettings.loadThemeMode(), appSettings.loadOnboardingDone()).wait;
 
   Widget app() => ProviderScope(
         overrides: [
@@ -44,6 +45,9 @@ Future<void> main() async {
       // Moodiary is local-first: keep crash reports anonymous too. Never
       // attach mood entries, notes, or user-identifying data.
       options.sendDefaultPii = false;
+      // Performance + startup traces for a fifth of sessions — enough to
+      // hold the cold-start budget (RELEASE.md) without burning quota.
+      options.tracesSampleRate = 0.2;
     },
     appRunner: app,
   );

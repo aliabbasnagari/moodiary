@@ -75,9 +75,9 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              _Section(
+              const _Section(
                 title: 'Daily reminder',
-                child: AppCard(child: const ReminderSettingsBody()),
+                child: AppCard(child: ReminderSettingsBody()),
               ),
               _Section(
                 title: 'Logging goal',

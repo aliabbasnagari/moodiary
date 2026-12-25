@@ -78,9 +78,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _LegalScaffold(
+    return const _LegalScaffold(
       title: 'Privacy Policy',
-      sections: const [
+      sections: [
         _LegalBlock('The short version', [
           'Effective: December 14, 2026',
           'Moodiary is built local-first: your mood entries, notes, and '
@@ -142,9 +142,9 @@ class TermsOfServiceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _LegalScaffold(
+    return const _LegalScaffold(
       title: 'Terms of Service',
-      sections: const [
+      sections: [
         _LegalBlock('Using Moodiary', [
           'Effective: December 14, 2026',
           'Moodiary is a mood-tracking and self-reflection tool provided by '

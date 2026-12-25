@@ -140,7 +140,7 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                     BoxShadow(
                       color: entry.mood.color.withValues(alpha: 0.15),
                       blurRadius: 8,
-                      offset: Offset(0, 4),
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),

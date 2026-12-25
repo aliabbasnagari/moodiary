@@ -339,7 +339,7 @@ class _TopDayCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          Icon(Icons.today, color: const Color(0xFFE6A817)),
+          const Icon(Icons.today, color: Color(0xFFE6A817)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

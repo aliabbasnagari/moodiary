@@ -280,11 +280,22 @@ experiment assignment (persisted install id + FNV-1a hash, sticky across
 launches) with `paywallVariant` registered for the future paywall. First
 consumer wired: `premiumGatesEnabled` hides the smart-reminder suggestion for
 non-premium users once gating activates (off today = shipped behaviour;
-flag-on/premium/free paths all tested). Documented in RELEASE.md §4. Suite:
-193 tests green.
+flag-on/premium/free paths all tested). Documented in RELEASE.md §4. ✅
+Performance pass shipped: `Reveal` now wraps its stagger cascade in a
+`RepaintBoundary` (eight simultaneous opacity/translate animations no longer
+dirty the whole screen each frame); startup hydration runs the theme +
+onboarding loads concurrently (one storage round-trip before the first
+frame); Sentry enables performance/startup traces at 20% sampling when the
+DSN define is present (cold-start budget documented in RELEASE.md §2);
+`prefer_const_constructors` + `prefer_const_literals_to_create_immutables`
+enabled in analysis_options and all 27 hits fixed (`dart fix`), keeping the
+analyzer at 0 errors / 0 warnings / 0 new infos. Lists were audited first:
+timeline (`ListView.separated`) and journal (`SliverChildBuilderDelegate`)
+are already builder-based, and all eight `CustomPainter`s implement
+`shouldRepaint`. Suite: 194 tests green.
 ⏳ Remaining: localization extraction (dedicated L refactor — needs a
-translation-policy decision for ES/DE/HI), performance pass, beta/release
-channels (store consoles).
+translation-policy decision for ES/DE/HI), beta/release channels (store
+consoles).
 
 ---
 

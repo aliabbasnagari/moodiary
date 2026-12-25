@@ -12,71 +12,71 @@ class MoodPrompt {
 
 final promptsByMood = <MoodCategory, List<MoodPrompt>>{
   MoodCategory.happy: [
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What made today a great day?',
       category: 'happy',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What are you most grateful for today?',
       category: 'happy',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What small joy did you notice today?',
       category: 'happy',
     ),
   ],
   MoodCategory.good: [
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What was the highlight of your day?',
       category: 'good',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What went better than expected?',
       category: 'good',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'Who made your day better?',
       category: 'good',
     ),
   ],
   MoodCategory.neutral: [
-    MoodPrompt(
+    const MoodPrompt(
       question: 'How would you describe your day in one word?',
       category: 'neutral',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What was your energy level today?',
       category: 'neutral',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'Is there anything you want to change tomorrow?',
       category: 'neutral',
     ),
   ],
   MoodCategory.sad: [
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What\'s weighing on your mind?',
       category: 'sad',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'Is there something you need to let go of?',
       category: 'sad',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What would comfort you right now?',
       category: 'sad',
     ),
   ],
   MoodCategory.awful: [
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What was the hardest part of your day?',
       category: 'awful',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What small thing helped you get through it?',
       category: 'awful',
     ),
-    MoodPrompt(
+    const MoodPrompt(
       question: 'What will you do differently tomorrow?',
       category: 'awful',
     ),

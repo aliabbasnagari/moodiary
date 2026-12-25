@@ -45,10 +45,10 @@ class RecoveryResult {
     required this.enoughData,
   });
 
-  static RecoveryResult empty() => RecoveryResult(
-        matrix: const {},
-        rowTotals: const {},
-        topTransitions: const [],
+  static RecoveryResult empty() => const RecoveryResult(
+        matrix: {},
+        rowTotals: {},
+        topTransitions: [],
         enoughData: false,
       );
 

@@ -20,7 +20,7 @@ class FeatureFlagsNotifier extends StateNotifier<FeatureFlags> {
   FeatureFlagsNotifier()
       : super(FeatureFlags(
           defineOverrides:
-              parseFlagDefines(String.fromEnvironment('FLAGS')),
+              parseFlagDefines(const String.fromEnvironment('FLAGS')),
         )) {
     _ready = _hydrate();
   }

@@ -250,16 +250,16 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
   }
 
   Widget _buildTimelineTab() {
-    return SingleChildScrollView(
+    return const SingleChildScrollView(
       child: Column(
         children: [
-          const SizedBox(height: 24),
-          const Padding(
+          SizedBox(height: 24),
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: WeekMoodStrip(),
           ),
-          const SizedBox(height: 12),
-          const MoodTimeline(
+          SizedBox(height: 12),
+          MoodTimeline(
             emptyHint: 'Log a mood from the Log tab to see it here',
           ),
         ],
