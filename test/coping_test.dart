@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:moodiary/data/coping_repository.dart';
 import 'package:moodiary/data/mood_repository.dart';
 import 'package:moodiary/data/repositories_provider.dart';
+import 'package:moodiary/l10n/app_localizations.dart';
 import 'package:moodiary/models/coping.dart';
 import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/models/mood_entry_serializers.dart';
@@ -206,7 +207,11 @@ void main() {
         MoodEntry(mood: Mood.sad, loggedAt: _todayNoon),
       ]);
       await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: MoodHomeScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MoodHomeScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
 
@@ -223,7 +228,11 @@ void main() {
         MoodEntry(mood: Mood.happy, loggedAt: _todayNoon),
       ]);
       await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: MoodHomeScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MoodHomeScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Rough day?'), findsNothing);
@@ -235,7 +244,11 @@ void main() {
         MoodEntry(mood: Mood.awful, loggedAt: _todayNoon),
       ]);
       await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: MoodHomeScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MoodHomeScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Rough day?'), findsOneWidget);

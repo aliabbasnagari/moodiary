@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/journal_filter_provider.dart';
 import '../state/mood_entries_provider.dart';
@@ -46,7 +47,7 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
     if (allEntries.isEmpty) {
       return Center(
         child: Text(
-          'No moods logged yet.',
+          context.l10n.noMoodsLoggedYet,
           style: Theme.of(context)
               .textTheme
               .bodyMedium
@@ -68,9 +69,9 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
           indicatorWeight: 3,
           indicatorSize: TabBarIndicatorSize.label,
           labelStyle: const TextStyle(fontWeight: FontWeight.w600),
-          tabs: const [
-            Tab(text: 'Entries'),
-            Tab(text: 'Stats'),
+          tabs: [
+            Tab(text: context.l10n.tabEntries),
+            Tab(text: context.l10n.tabStats),
           ],
         ),
         Expanded(
@@ -112,7 +113,7 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
                           size: 36, color: context.onSurfaceFaint),
                       const SizedBox(height: 8),
                       Text(
-                        'No entries match your filters.',
+                        context.l10n.noEntriesMatchFilters,
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -223,7 +224,7 @@ class _StatsTab extends ConsumerWidget {
                 width: double.infinity,
                 child: FilledButton.tonalIcon(
                   icon: const Icon(Icons.insights_outlined),
-                  label: const Text('View weekly report'),
+                  label: Text(context.l10n.viewWeeklyReport),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(
@@ -324,13 +325,13 @@ class _JournalEntryCard extends ConsumerWidget {
             children: [
               _CardActionButton(
                 icon: Icons.copy,
-                tooltip: 'Copy entry',
+                tooltip: context.l10n.copyEntry,
                 onTap: () => _copyEntry(context),
               ),
               const SizedBox(height: 8),
               _CardActionButton(
                 icon: Icons.edit_outlined,
-                tooltip: 'Edit entry',
+                tooltip: context.l10n.editEntry,
                 onTap: () {
                   showDialog<void>(
                     context: context,
@@ -341,7 +342,7 @@ class _JournalEntryCard extends ConsumerWidget {
               const SizedBox(height: 8),
               _CardActionButton(
                 icon: Icons.delete_outline,
-                tooltip: 'Delete entry',
+                tooltip: context.l10n.deleteEntry,
                 onTap: () => _confirmDelete(context, ref),
               ),
             ],
@@ -363,9 +364,9 @@ class _JournalEntryCard extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: parts.join('\n')));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
-        content: Text('Entry copied to clipboard'),
-        duration: Duration(seconds: 2),
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.entryCopiedToClipboard),
+        duration: const Duration(seconds: 2),
       ));
   }
 
@@ -373,21 +374,19 @@ class _JournalEntryCard extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete entry?'),
-        content: const Text(
-          'This will remove the mood entry from your journal and timeline.',
-        ),
+        title: Text(context.l10n.deleteEntryTitle),
+        content: Text(context.l10n.deleteEntryBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.red,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -400,10 +399,10 @@ class _JournalEntryCard extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: const Text('Entry deleted'),
+          content: Text(context.l10n.entryDeleted),
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.l10n.undo,
             onPressed: () {
               HapticFeedback.selectionClick();
               notifier.addEntry(removed);

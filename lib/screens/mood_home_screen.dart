@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../data/repositories_provider.dart';
+import '../l10n/context.dart';
 import '../state/reminder_provider.dart';
 import '../state/theme_mode_provider.dart';
 import '../widgets/app_card.dart';
@@ -52,15 +53,15 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Moodiary',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          context.l10n.appName,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
-            tooltip: 'Daily reminder',
+            tooltip: context.l10n.dailyReminder,
             icon: Icon(
               reminderEnabled
                   ? Icons.notifications_active
@@ -69,12 +70,12 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
             onPressed: () => _showReminderSheet(context),
           ),
           IconButton(
-            tooltip: 'Export',
+            tooltip: context.l10n.export,
             icon: const Icon(Icons.share_outlined),
             onPressed: () => showExportDialog(context, ref),
           ),
           IconButton(
-            tooltip: 'Toggle dark mode',
+            tooltip: context.l10n.toggleDarkMode,
             icon: Icon(
               isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
             ),
@@ -86,7 +87,7 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
             },
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: context.l10n.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.push<void>(
               context,
@@ -102,10 +103,10 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
           indicatorWeight: 3,
           indicatorSize: TabBarIndicatorSize.label,
           labelStyle: const TextStyle(fontWeight: FontWeight.w600),
-          tabs: const [
-            Tab(text: 'Log'),
-            Tab(text: 'Timeline'),
-            Tab(text: 'Journal'),
+          tabs: [
+            Tab(text: context.l10n.tabLog),
+            Tab(text: context.l10n.tabTimeline),
+            Tab(text: context.l10n.tabJournal),
           ],
         ),
       ),
@@ -146,9 +147,9 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
                     foregroundColor: context.onSurfaceMuted,
                     visualDensity: VisualDensity.compact,
                   ),
-                  child: const Text(
-                    'Need help now?',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.needHelpNow,
+                    style: const TextStyle(
                       fontSize: 12,
                       decoration: TextDecoration.underline,
                     ),
@@ -167,10 +168,10 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
     final now = DateTime.now();
     final hour = now.hour;
     final word = hour < 12
-        ? 'Good morning'
+        ? context.l10n.goodMorning
         : hour < 17
-            ? 'Good afternoon'
-            : 'Good evening';
+            ? context.l10n.goodAfternoon
+            : context.l10n.goodEvening;
     return '$word · ${DateFormat('EEE, MMM d').format(now)}';
   }
 
@@ -206,12 +207,12 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'How are you feeling?',
+                  context.l10n.howAreYouFeeling,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Tap a face to log it.',
+                  context.l10n.tapAFaceToLogIt,
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -233,7 +234,7 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Recent moods',
+                  context.l10n.recentMoods,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
@@ -250,17 +251,17 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
   }
 
   Widget _buildTimelineTab() {
-    return const SingleChildScrollView(
+    return SingleChildScrollView(
       child: Column(
         children: [
-          SizedBox(height: 24),
-          Padding(
+          const SizedBox(height: 24),
+          const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: WeekMoodStrip(),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           MoodTimeline(
-            emptyHint: 'Log a mood from the Log tab to see it here',
+            emptyHint: context.l10n.timelineEmptyHint,
           ),
         ],
       ),

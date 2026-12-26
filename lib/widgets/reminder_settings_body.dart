@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/feature_flags.dart';
+import '../l10n/context.dart';
 import '../services/reminder_service.dart';
 import '../state/entitlements_provider.dart';
 import '../state/feature_flags_provider.dart';
@@ -39,20 +40,18 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
     final time = ref.read(reminderProvider).time;
     switch (outcome) {
       case ReminderOutcome.enabled:
-        _setStatus('Daily nudge on — see you at ${time.format(context)}.');
+        _setStatus(context.l10n.nudgeOn(time.format(context)));
       case ReminderOutcome.disabled:
-        _setStatus('Daily nudge off.');
+        _setStatus(context.l10n.nudgeOff);
       case ReminderOutcome.permissionDenied:
         _setStatus(
-          'Notifications are blocked. Allow them in system settings.',
+          context.l10n.notificationsBlocked,
           isError: true,
         );
       case ReminderOutcome.unsupported:
-        _setStatus('This device can\u2019t show notifications.',
-            isError: true);
+        _setStatus(context.l10n.deviceUnsupported, isError: true);
       case ReminderOutcome.failed:
-        _setStatus('Couldn\u2019t update the reminder. Try again.',
-            isError: true);
+        _setStatus(context.l10n.updateFailed, isError: true);
     }
   }
 
@@ -65,16 +64,14 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
     await ref.read(reminderProvider.notifier).setTime(picked);
     if (!mounted) return;
     final time = ref.read(reminderProvider).time;
-    _setStatus('Reminder time set to ${time.format(context)}.');
+    _setStatus(context.l10n.reminderTimeSetTo(time.format(context)));
   }
 
   Future<void> _sendTest() async {
     final ok = await ReminderService.showTest();
     if (!mounted) return;
     _setStatus(
-      ok
-          ? 'Test notification sent — check your notification shade.'
-          : 'Couldn\u2019t send a test notification on this device.',
+      ok ? context.l10n.testSent : context.l10n.testFailed,
       isError: !ok,
     );
   }
@@ -84,7 +81,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
   Future<void> _applySuggestion(TimeOfDay time) async {
     await ref.read(reminderProvider.notifier).setTime(time);
     if (!mounted) return;
-    _setStatus('Reminder time set to ${time.format(context)}.');
+    _setStatus(context.l10n.reminderTimeSetTo(time.format(context)));
   }
 
   @override
@@ -115,7 +112,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
         if (!ReminderService.supported) ...[
           const SizedBox(height: 12),
           Text(
-            'Reminders aren\u2019t supported on this device.',
+            context.l10n.remindersUnsupported,
             style: TextStyle(
               color: context.onSurfaceFaint,
               fontSize: 13,
@@ -126,11 +123,13 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
           contentPadding: EdgeInsets.zero,
           value: settings.enabled,
           title: Text(
-            'Check-in nudge',
+            context.l10n.checkInNudge,
             style: TextStyle(color: context.onSurface),
           ),
           subtitle: Text(
-            settings.enabled ? 'Every day at $timeLabel' : 'Off',
+            settings.enabled
+                ? context.l10n.everyDayAt(timeLabel)
+                : context.l10n.off,
             style: TextStyle(color: context.onSurfaceMuted),
           ),
           onChanged: settings.busy ? null : _toggle,
@@ -139,7 +138,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.schedule, color: context.onSurfaceMuted),
           title: Text(
-            'Reminder time',
+            context.l10n.reminderTime,
             style: TextStyle(color: context.onSurface),
           ),
           subtitle: Text(
@@ -165,7 +164,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'You usually log around ${suggestion.format(context)}.',
+                  context.l10n.youUsuallyLogAround(suggestion.format(context)),
                   style: TextStyle(
                     fontSize: 13,
                     color: context.onSurfaceMuted,
@@ -183,7 +182,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
               ),
-              child: const Text('Use this time'),
+              child: Text(context.l10n.useThisTime),
             ),
           ),
         ],
@@ -205,7 +204,7 @@ class _ReminderSettingsBodyState extends ConsumerState<ReminderSettingsBody> {
           child: TextButton.icon(
             onPressed: settings.busy ? null : _sendTest,
             icon: const Icon(Icons.add_alert, size: 20),
-            label: const Text('Send test notification'),
+            label: Text(context.l10n.sendTestNotification),
           ),
         ),
       ],

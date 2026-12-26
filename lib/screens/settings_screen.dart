@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories_provider.dart';
+import '../l10n/context.dart';
 import '../models/goal.dart';
 import '../state/goals_provider.dart';
 import '../state/theme_mode_provider.dart';
@@ -31,14 +32,14 @@ class SettingsScreen extends ConsumerWidget {
     final isDark = themeMode == ThemeMode.dark;
     final goal = ref.watch(goalsProvider);
     final goalSummary = goal.type == GoalType.daily
-        ? 'Daily · ${goal.dailyTarget} check-in${goal.dailyTarget == 1 ? '' : 's'} per day'
-        : 'Weekly · ${goal.weeklyTarget} check-ins per week';
+        ? context.l10n.dailyGoalSummary(goal.dailyTarget)
+        : context.l10n.weeklyGoalSummary(goal.weeklyTarget);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          context.l10n.settings,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -48,7 +49,7 @@ class SettingsScreen extends ConsumerWidget {
           builder: (context, constraints) {
             final sections = <Widget>[
               _Section(
-                title: 'Appearance',
+                title: context.l10n.appearance,
                 child: AppCard(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16),
@@ -56,11 +57,11 @@ class SettingsScreen extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     value: isDark,
                     title: Text(
-                      'Dark mode',
+                      context.l10n.darkMode,
                       style: TextStyle(color: context.onSurface),
                     ),
                     subtitle: Text(
-                      'A warm charcoal palette for low light.',
+                      context.l10n.darkModeSubtitle,
                       style: TextStyle(color: context.onSurfaceMuted),
                     ),
                     onChanged: (value) {
@@ -75,25 +76,25 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const _Section(
-                title: 'Daily reminder',
-                child: AppCard(child: ReminderSettingsBody()),
+              _Section(
+                title: context.l10n.dailyReminder,
+                child: const AppCard(child: ReminderSettingsBody()),
               ),
               _Section(
-                title: 'Logging goal',
+                title: context.l10n.loggingGoal,
                 child: AppCard(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16),
                   child: _NavTile(
                     icon: Icons.flag_outlined,
-                    title: 'Current goal',
+                    title: context.l10n.currentGoal,
                     subtitle: goalSummary,
                     onTap: () => showGoalSettingsDialog(context, ref),
                   ),
                 ),
               ),
               _Section(
-                title: 'Your data',
+                title: context.l10n.yourData,
                 child: AppCard(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16),
@@ -101,9 +102,8 @@ class SettingsScreen extends ConsumerWidget {
                     children: [
                       _NavTile(
                         icon: Icons.ios_share,
-                        title: 'Export your diary',
-                        subtitle:
-                            'Share as readable text, CSV, or a JSON backup.',
+                        title: context.l10n.exportYourDiary,
+                        subtitle: context.l10n.exportSubtitle,
                         onTap: () => showExportDialog(context, ref),
                       ),
                       Divider(
@@ -113,9 +113,8 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _NavTile(
                         icon: Icons.settings_backup_restore,
-                        title: 'Restore from backup',
-                        subtitle:
-                            'Paste a backup JSON to bring your entries back.',
+                        title: context.l10n.restoreFromBackup,
+                        subtitle: context.l10n.restoreSubtitle,
                         onTap: () => showRestoreDialog(context, ref),
                       ),
                     ],
@@ -123,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               _Section(
-                title: 'Support & legal',
+                title: context.l10n.supportLegal,
                 child: AppCard(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16),
@@ -131,9 +130,8 @@ class SettingsScreen extends ConsumerWidget {
                     children: [
                       _NavTile(
                         icon: Icons.support,
-                        title: 'Crisis & support resources',
-                        subtitle:
-                            'Helplines and immediate help — available 24/7.',
+                        title: context.l10n.crisisResources,
+                        subtitle: context.l10n.crisisSubtitle,
                         onTap: () =>
                             _push(context, const CrisisSupportScreen()),
                       ),
@@ -144,8 +142,8 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _NavTile(
                         icon: Icons.privacy_tip_outlined,
-                        title: 'Privacy policy',
-                        subtitle: 'How Moodiary handles your data.',
+                        title: context.l10n.privacyPolicy,
+                        subtitle: context.l10n.privacySubtitle,
                         onTap: () =>
                             _push(context, const PrivacyPolicyScreen()),
                       ),
@@ -156,8 +154,8 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _NavTile(
                         icon: Icons.gavel_outlined,
-                        title: 'Terms of service',
-                        subtitle: 'The agreement for using Moodiary.',
+                        title: context.l10n.termsOfService,
+                        subtitle: context.l10n.termsSubtitle,
                         onTap: () =>
                             _push(context, const TermsOfServiceScreen()),
                       ),
@@ -198,7 +196,7 @@ class SettingsScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Center(
                           child: Text(
-                            'Moodiary · your entries stay on this device',
+                            context.l10n.settingsFooter,
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall

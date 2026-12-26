@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/repositories_provider.dart';
+import '../l10n/context.dart';
 import '../models/goal.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
@@ -89,7 +90,8 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: _finish,
-            child: Text('Skip', style: TextStyle(color: context.onSurfaceFaint)),
+            child:
+                Text(context.l10n.skip, style: TextStyle(color: context.onSurfaceFaint)),
           ),
         ),
         Expanded(
@@ -97,23 +99,20 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
             controller: _controller,
             onPageChanged: (p) => setState(() => _page = p),
             children: [
-              const _Page(
+              _Page(
                 faces: true,
-                title: 'Track how you feel',
-                body: 'Log your mood in a single tap. No streaks to break, no '
-                    'judgment — just a gentle record of your days.',
+                title: context.l10n.trackHowYouFeel,
+                body: context.l10n.trackBody,
               ),
-              const _Page(
+              _Page(
                 triggers: true,
-                title: 'Add the context',
-                body: 'Tag what played a part — sleep, work, weather, people. '
-                    'The little details become the patterns.',
+                title: context.l10n.addTheContext,
+                body: context.l10n.contextBody,
               ),
-              const _Page(
+              _Page(
                 report: true,
-                title: 'See your patterns',
-                body: 'Weekly trends, your top triggers, and moods you can '
-                    'share whenever you like.',
+                title: context.l10n.seeYourPatterns,
+                body: context.l10n.patternsBody,
               ),
               _PersonalizePage(
                 remindersOn: _remindersOn,
@@ -153,8 +152,8 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     onPressed: _advance,
-                    child: const Text('Next',
-                        style: TextStyle(
+                    child: Text(context.l10n.next,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 )
@@ -166,8 +165,8 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     onPressed: _finish,
-                    child: const Text('Start my diary',
-                        style: TextStyle(
+                    child: Text(context.l10n.startMyDiary,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
@@ -177,8 +176,7 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
           child: Column(
             children: [
               Text(
-                'Moodiary is a self-care tool, not medical advice. Help is '
-                'always available under Settings → Need help now?.',
+                context.l10n.onboardingDisclaimer,
                 textAlign: TextAlign.center,
                 style: Theme.of(context)
                     .textTheme
@@ -199,8 +197,8 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
                       foregroundColor: context.onSurfaceMuted,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Privacy policy',
-                        style: TextStyle(fontSize: 12)),
+                    child: Text(context.l10n.privacyPolicy,
+                        style: const TextStyle(fontSize: 12)),
                   ),
                   TextButton(
                     onPressed: () => Navigator.push(
@@ -213,8 +211,8 @@ class _OnboardingBodyState extends ConsumerState<_OnboardingBody>
                       foregroundColor: context.onSurfaceMuted,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Terms of service',
-                        style: TextStyle(fontSize: 12)),
+                    child: Text(context.l10n.termsOfService,
+                        style: const TextStyle(fontSize: 12)),
                   ),
                 ],
               ),
@@ -338,7 +336,7 @@ class _Page extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text('Mood trend · last 7 days',
+          Text(context.l10n.moodTrendLast7Days,
               style: context.cardTitle.copyWith(fontSize: 13)),
         ],
       ),
@@ -371,14 +369,14 @@ class _PersonalizePage extends ConsumerWidget {
         children: [
           const SizedBox(height: 4),
           Text(
-            'Make it yours',
+            context.l10n.makeItYours,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700, color: context.onSurface),
           ),
           const SizedBox(height: 4),
           Text(
-            'You can change all of this later in Settings.',
+            context.l10n.personalizeSubtitle,
             textAlign: TextAlign.center,
             style: Theme.of(context)
                 .textTheme
@@ -386,20 +384,20 @@ class _PersonalizePage extends ConsumerWidget {
                 ?.copyWith(color: context.onSurfaceMuted),
           ),
           const SizedBox(height: 16),
-          const _QuestionLabel('How often do you want to check in?'),
+          _QuestionLabel(context.l10n.howOftenCheckIn),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Daily'),
+                label: Text(context.l10n.daily),
                 selected: goal.type == GoalType.daily,
                 onSelected: (_) => ref
                     .read(goalsProvider.notifier)
                     .set(const Goal(type: GoalType.daily)),
               ),
               ChoiceChip(
-                label: const Text('A few times a week'),
+                label: Text(context.l10n.aFewTimesAWeek),
                 selected: goal.type == GoalType.weekly,
                 onSelected: (_) => ref
                     .read(goalsProvider.notifier)
@@ -408,24 +406,24 @@ class _PersonalizePage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const _QuestionLabel('Gentle nudge'),
+          _QuestionLabel(context.l10n.gentleNudge),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             visualDensity: VisualDensity.compact,
             value: remindersOn,
-            title: const Text('Daily reminder at 8:00 PM'),
+            title: Text(context.l10n.dailyReminderAtEightPm),
             onChanged: onRemindersChanged,
           ),
           const SizedBox(height: 12),
-          const _QuestionLabel('Theme'),
+          _QuestionLabel(context.l10n.theme),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
-              for (final (mode, label) in const [
-                (ThemeMode.light, 'Light'),
-                (ThemeMode.dark, 'Dark'),
-                (ThemeMode.system, 'System'),
+              for (final (mode, label) in [
+                (ThemeMode.light, context.l10n.themeLight),
+                (ThemeMode.dark, context.l10n.themeDark),
+                (ThemeMode.system, context.l10n.themeSystem),
               ])
                 ChoiceChip(
                   label: Text(label),

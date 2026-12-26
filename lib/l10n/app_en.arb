@@ -1,0 +1,142 @@
+{
+  "@@locale": "en",
+
+  "appName": "Moodiary",
+  "skip": "Skip",
+  "next": "Next",
+  "startMyDiary": "Start my diary",
+
+  "trackHowYouFeel": "Track how you feel",
+  "trackBody": "Log your mood in a single tap. No streaks to break, no judgment — just a gentle record of your days.",
+  "addTheContext": "Add the context",
+  "contextBody": "Tag what played a part — sleep, work, weather, people. The little details become the patterns.",
+  "seeYourPatterns": "See your patterns",
+  "patternsBody": "Weekly trends, your top triggers, and moods you can share whenever you like.",
+  "onboardingDisclaimer": "Moodiary is a self-care tool, not medical advice. Help is always available under Settings → Need help now?.",
+  "moodTrendLast7Days": "Mood trend · last 7 days",
+
+  "makeItYours": "Make it yours",
+  "personalizeSubtitle": "You can change all of this later in Settings.",
+  "howOftenCheckIn": "How often do you want to check in?",
+  "daily": "Daily",
+  "aFewTimesAWeek": "A few times a week",
+  "gentleNudge": "Gentle nudge",
+  "dailyReminderAtEightPm": "Daily reminder at 8:00 PM",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+
+  "dailyReminder": "Daily reminder",
+  "export": "Export",
+  "toggleDarkMode": "Toggle dark mode",
+  "settings": "Settings",
+  "tabLog": "Log",
+  "tabTimeline": "Timeline",
+  "tabJournal": "Journal",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "howAreYouFeeling": "How are you feeling?",
+  "tapAFaceToLogIt": "Tap a face to log it.",
+  "recentMoods": "Recent moods",
+  "needHelpNow": "Need help now?",
+  "timelineEmptyHint": "Log a mood from the Log tab to see it here",
+
+  "noMoodsLoggedYet": "No moods logged yet.",
+  "tabEntries": "Entries",
+  "tabStats": "Stats",
+  "noEntriesMatchFilters": "No entries match your filters.",
+  "viewWeeklyReport": "View weekly report",
+  "copyEntry": "Copy entry",
+  "editEntry": "Edit entry",
+  "deleteEntry": "Delete entry",
+  "entryCopiedToClipboard": "Entry copied to clipboard",
+  "deleteEntryTitle": "Delete entry?",
+  "deleteEntryBody": "This will remove the mood entry from your journal and timeline.",
+  "entryDeleted": "Entry deleted",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "undo": "Undo",
+
+  "appearance": "Appearance",
+  "darkMode": "Dark mode",
+  "darkModeSubtitle": "A warm charcoal palette for low light.",
+  "loggingGoal": "Logging goal",
+  "currentGoal": "Current goal",
+  "dailyGoalSummary": "{target,plural,=1{Daily · {target} check-in per day}other{Daily · {target} check-ins per day}}",
+  "@dailyGoalSummary": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyGoalSummary": "Weekly · {target} check-ins per week",
+  "@weeklyGoalSummary": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "yourData": "Your data",
+  "exportYourDiary": "Export your diary",
+  "exportSubtitle": "Share as readable text, CSV, or a JSON backup.",
+  "restoreFromBackup": "Restore from backup",
+  "restoreSubtitle": "Paste a backup JSON to bring your entries back.",
+  "supportLegal": "Support & legal",
+  "crisisResources": "Crisis & support resources",
+  "crisisSubtitle": "Helplines and immediate help — available 24/7.",
+  "privacyPolicy": "Privacy policy",
+  "privacySubtitle": "How Moodiary handles your data.",
+  "termsOfService": "Terms of service",
+  "termsSubtitle": "The agreement for using Moodiary.",
+  "settingsFooter": "Moodiary · your entries stay on this device",
+
+  "checkInNudge": "Check-in nudge",
+  "everyDayAt": "Every day at {time}",
+  "@everyDayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "off": "Off",
+  "reminderTime": "Reminder time",
+  "youUsuallyLogAround": "You usually log around {time}.",
+  "@youUsuallyLogAround": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "useThisTime": "Use this time",
+  "sendTestNotification": "Send test notification",
+  "nudgeOn": "Daily nudge on — see you at {time}.",
+  "@nudgeOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeOff": "Daily nudge off.",
+  "notificationsBlocked": "Notifications are blocked. Allow them in system settings.",
+  "deviceUnsupported": "This device can’t show notifications.",
+  "updateFailed": "Couldn’t update the reminder. Try again.",
+  "reminderTimeSetTo": "Reminder time set to {time}.",
+  "@reminderTimeSetTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "testSent": "Test notification sent — check your notification shade.",
+  "testFailed": "Couldn’t send a test notification on this device.",
+  "remindersUnsupported": "Reminders aren’t supported on this device.",
+  "reminderSheetSubtitle": "A gentle nudge to log how you feel — even on busy days."
+}

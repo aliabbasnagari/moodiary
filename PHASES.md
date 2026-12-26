@@ -292,10 +292,22 @@ enabled in analysis_options and all 27 hits fixed (`dart fix`), keeping the
 analyzer at 0 errors / 0 warnings / 0 new infos. Lists were audited first:
 timeline (`ListView.separated`) and journal (`SliverChildBuilderDelegate`)
 are already builder-based, and all eight `CustomPainter`s implement
-`shouldRepaint`. Suite: 194 tests green.
-⏳ Remaining: localization extraction (dedicated L refactor — needs a
-translation-policy decision for ES/DE/HI), beta/release channels (store
-consoles).
+`shouldRepaint`. ✅ Localization started (EN-first): Flutter l10n wired —
+`l10n.yaml` + `lib/l10n/app_en.arb` (generated files gitignored, regenerated
+on `pub get`/`build`/`test`), `intl` bumped to ^0.20.3 for
+`flutter_localizations`, `MaterialApp` delegates wired in `main.dart`, and a
+`context.l10n` extension (`lib/l10n/context.dart`) as the single nullable-`of`
+handler. Wave 1 extracted — onboarding, home, journal, Settings, reminder
+sheet/body — 88 arb keys incl. ICU plurals (`dailyGoalSummary`) and `{time}`
+placeholders for localized `TimeOfDay` strings; output is string-identical,
+suite stayed 194 green (three `coping_test.dart` pumps that bypass
+`MoodiaryApp` now register the delegate themselves). Deliberately deferred:
+crisis + legal copy and model enum labels (Mood/Trigger/CopingTool/
+Achievement) until the ES/DE/HI translation-policy decision lands — safety
+copy and context-free labels need human review, and the clipboard export
+shares the mood labels. ⏳ Remaining: wave 2–3 extraction (remaining
+widgets + deferred groups), ES/DE/HI arb files (blocked on translation
+policy), beta/release channels (store consoles). Suite: 194 tests green.
 
 ---
 

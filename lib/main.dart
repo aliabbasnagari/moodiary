@@ -5,6 +5,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'data/app_settings_repository.dart';
 import 'data/repositories_provider.dart';
+import 'l10n/app_localizations.dart';
 import 'screens/mood_home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'state/onboarding_provider.dart';
@@ -82,6 +83,8 @@ class MoodiaryApp extends ConsumerWidget {
       title: 'Moodiary',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const AppScrollBehavior(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,

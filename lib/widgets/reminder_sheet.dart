@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/context.dart';
 import 'app_card.dart';
 import 'reminder_settings_body.dart';
 
@@ -39,7 +40,7 @@ class ReminderSheet extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Daily reminder',
+                context.l10n.dailyReminder,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: context.onSurface,
@@ -47,7 +48,7 @@ class ReminderSheet extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'A gentle nudge to log how you feel — even on busy days.',
+                context.l10n.reminderSheetSubtitle,
                 style: TextStyle(color: context.onSurfaceMuted),
               ),
               const SizedBox(height: 4),
