@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../state/mood_entries_provider.dart';
 import 'app_card.dart';
 import 'mood_face.dart';
@@ -65,11 +66,11 @@ class _TodayCardState extends ConsumerState<TodayCard>
         children: [
           Row(
             children: [
-              Text('Today', style: context.cardTitle),
+              Text(context.l10n.today, style: context.cardTitle),
               const Spacer(),
               if (todays.length > 1)
                 Text(
-                  '${todays.length} logged',
+                  context.l10n.loggedCount(todays.length),
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
@@ -85,7 +86,7 @@ class _TodayCardState extends ConsumerState<TodayCard>
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Not logged yet — tap a face below.',
+                    context.l10n.notLoggedInYet,
                     style: Theme.of(context)
                         .textTheme
                         .bodyMedium
@@ -122,7 +123,8 @@ class _TodayCardState extends ConsumerState<TodayCard>
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Logged at ${DateFormat.jm().format(latest.loggedAt)}',
+                        context.l10n.loggedAt(
+                            DateFormat.jm().format(latest.loggedAt)),
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall

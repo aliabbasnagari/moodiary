@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/weekly_recap_provider.dart';
 import 'app_card.dart';
@@ -43,7 +44,7 @@ class WeeklyRecapCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Your Week at a Glance',
+                  context.l10n.yourWeekAtAGlance,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -51,13 +52,13 @@ class WeeklyRecapCard extends ConsumerWidget {
               ),
               _IconButton(
                 icon: Icons.share_outlined,
-                tooltip: 'Share week',
+                tooltip: context.l10n.shareWeek,
                 onPressed: () => _share(recap, context),
               ),
               const SizedBox(width: 4),
               _IconButton(
                 icon: Icons.copy_all_outlined,
-                tooltip: 'Copy summary',
+                tooltip: context.l10n.copySummary,
                 onPressed: () => _copy(recap, context),
               ),
             ],
@@ -76,12 +77,15 @@ class WeeklyRecapCard extends ConsumerWidget {
                   color: dominant.color,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Mostly ${dominant.label} · ${recap.happinessScore.toStringAsFixed(0)}% happiness',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
+                 Expanded(
+                   child: Text(
+                     context.l10n.mostlyHappiness(
+                       dominant.label,
+                       recap.happinessScore.toStringAsFixed(0),
+                     ),
+                     style: Theme.of(context).textTheme.bodyMedium,
+                   ),
+                 ),
               ],
             ),
           if (topTrigger != null) ...[
@@ -94,18 +98,18 @@ class WeeklyRecapCard extends ConsumerWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Most logged trigger: ${topTrigger.label}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
+                 Expanded(
+                   child: Text(
+                     context.l10n.mostLoggedTrigger(topTrigger.label),
+                     style: Theme.of(context).textTheme.bodyMedium,
+                   ),
+                 ),
               ],
             ),
           ],
           const SizedBox(height: 8),
           Text(
-            '${recap.entryCount} moods logged across ${recap.loggingDays} day${recap.loggingDays == 1 ? '' : 's'}',
+            context.l10n.moodsAcrossDays(recap.entryCount, recap.loggingDays),
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
@@ -119,24 +123,24 @@ class WeeklyRecapCard extends ConsumerWidget {
           if (recap.bestDay != null || recap.worstDay != null)
             Row(
               children: [
-                if (recap.bestDay != null)
-                  Flexible(
-                    child: _DayChip(
-                      label: 'Best',
-                      date: recap.bestDay!,
-                      color: const Color(0xFF8AC926),
-                    ),
-                  ),
-                if (recap.bestDay != null && recap.worstDay != null)
-                  const SizedBox(width: 8),
-                if (recap.worstDay != null)
-                  Flexible(
-                    child: _DayChip(
-                      label: 'Hardest',
-                      date: recap.worstDay!,
-                      color: const Color(0xFFE76F51),
-                    ),
-                  ),
+                 if (recap.bestDay != null)
+                   Flexible(
+                     child: _DayChip(
+                       label: context.l10n.bestDay,
+                       date: recap.bestDay!,
+                       color: const Color(0xFF8AC926),
+                     ),
+                   ),
+                 if (recap.bestDay != null && recap.worstDay != null)
+                   const SizedBox(width: 8),
+                 if (recap.worstDay != null)
+                   Flexible(
+                     child: _DayChip(
+                       label: context.l10n.hardestDay,
+                       date: recap.worstDay!,
+                       color: const Color(0xFFE76F51),
+                     ),
+                   ),
               ],
             ),
         ],
@@ -150,16 +154,17 @@ class WeeklyRecapCard extends ConsumerWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-          content: Text('Weekly summary copied'),
-          duration: Duration(milliseconds: 1500),
+        ..showSnackBar(SnackBar(
+          content: Text(context.l10n.weeklySummaryCopied),
+          duration: const Duration(milliseconds: 1500),
         ));
     }
   }
 
   Future<void> _share(WeeklyRecap recap, BuildContext context) async {
     try {
-      await Share.share(recap.toText(), subject: 'Moodiary Weekly Recap');
+      await Share.share(recap.toText(),
+          subject: context.l10n.recapShareSubject);
     } catch (_) {
       // Fall back to copy if the share sheet is unavailable.
       if (context.mounted) {

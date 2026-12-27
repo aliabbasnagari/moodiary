@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/goal.dart';
 import '../state/goals_provider.dart';
 
@@ -19,23 +20,23 @@ Future<void> showGoalSettingsDialog(BuildContext context, WidgetRef ref) {
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Logging goal'),
+            title: Text(context.l10n.loggingGoal),
             content: SizedBox(
               width: 300,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SegmentedButton<GoalType>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: GoalType.daily,
-                        label: Text('Daily'),
-                        icon: Icon(Icons.today),
+                        label: Text(context.l10n.daily),
+                        icon: const Icon(Icons.today),
                       ),
                       ButtonSegment(
                         value: GoalType.weekly,
-                        label: Text('Weekly'),
-                        icon: Icon(Icons.date_range),
+                        label: Text(context.l10n.weekly),
+                        icon: const Icon(Icons.date_range),
                       ),
                     ],
                     selected: {type},
@@ -43,7 +44,7 @@ Future<void> showGoalSettingsDialog(BuildContext context, WidgetRef ref) {
                   ),
                   const SizedBox(height: 16),
                   if (type == GoalType.daily) ...[
-                    const Text('How many check-ins per day?'),
+                    Text(context.l10n.checkInsPerDay),
                     const SizedBox(height: 8),
                     _Stepper(
                       value: daily,
@@ -52,7 +53,7 @@ Future<void> showGoalSettingsDialog(BuildContext context, WidgetRef ref) {
                       onChanged: (v) => setState(() => daily = v),
                     ),
                   ] else ...[
-                    const Text('How many check-ins per week?'),
+                    Text(context.l10n.checkInsPerWeek),
                     const SizedBox(height: 8),
                     _Stepper(
                       value: weekly,
@@ -67,7 +68,7 @@ Future<void> showGoalSettingsDialog(BuildContext context, WidgetRef ref) {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () {
@@ -80,7 +81,7 @@ Future<void> showGoalSettingsDialog(BuildContext context, WidgetRef ref) {
                       ));
                   Navigator.pop(context);
                 },
-                child: const Text('Save'),
+                child: Text(context.l10n.save),
               ),
             ],
           );

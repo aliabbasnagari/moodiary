@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/forecast_snapshot.dart';
 import '../state/forecast_accuracy_provider.dart';
 import 'app_card.dart';
@@ -25,7 +26,7 @@ class ForecastAccuracyCard extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'I\'ll start tracking forecast accuracy as you log moods.',
+                context.l10n.accuracyEmpty,
                 style: TextStyle(color: context.onSurfaceMuted),
               ),
             ),
@@ -66,7 +67,7 @@ class ForecastAccuracyCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Forecast accuracy',
+                  context.l10n.forecastAccuracy,
                   style:
                       Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -74,7 +75,7 @@ class ForecastAccuracyCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                '$pct% right',
+                context.l10n.pctRight(pct),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: color,
@@ -87,7 +88,7 @@ class ForecastAccuracyCard extends ConsumerWidget {
           _CalibrationStrip(snapshots: snapshots, color: color),
           const SizedBox(height: 8),
           Text(
-            'Based on ${snapshots.length} forecast${snapshots.length == 1 ? '' : 's'} · last $streak in a row correct',
+            context.l10n.accuracyBasis(snapshots.length, streak),
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
@@ -121,7 +122,7 @@ class _CalibrationStrip extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: Tooltip(
-              message: '${_day(s.day)}: ${s.predicted.label} → ${s.actual.label} '
+              message: '${_day(context, s.day)}: ${s.predicted.label} → ${s.actual.label} '
                   '${s.hit ? '✓' : '✗'}',
                 child: Icon(
                   s.hit ? Icons.check_circle : Icons.cancel,
@@ -144,20 +145,20 @@ class _CalibrationStrip extends StatelessWidget {
     );
   }
 
-  String _day(String key) {
+  String _day(BuildContext context, String key) {
     final parts = key.split('-');
     if (parts.length != 3) return key;
     final d = DateTime(int.parse(parts[0]), int.parse(parts[1]),
         int.parse(parts[2]));
     final now = DateTime.now();
     if (d.year == now.year && d.month == now.month && d.day == now.day) {
-      return 'Today';
+      return context.l10n.today;
     }
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     if (d.year == yesterday.year &&
         d.month == yesterday.month &&
         d.day == yesterday.day) {
-      return 'Yesterday';
+      return context.l10n.yesterday;
     }
     return '${d.month}/${d.day}';
   }

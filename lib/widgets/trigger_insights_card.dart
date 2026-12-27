@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../state/insights_provider.dart';
 import 'app_card.dart';
 
@@ -22,7 +23,7 @@ class TriggerInsightsCard extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Keep logging with triggers and I\'ll surface your personal patterns here.',
+                context.l10n.keepLoggingPatterns,
                 style: TextStyle(color: context.onSurfaceMuted),
               ),
             ),
@@ -43,7 +44,7 @@ class TriggerInsightsCard extends ConsumerWidget {
             const Icon(Icons.auto_awesome, color: Color(0xFFE6A817)),
             const SizedBox(width: 8),
             Text(
-              'Your Patterns',
+              context.l10n.yourPatterns,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/recovery_provider.dart';
 import 'app_card.dart';
@@ -23,7 +24,7 @@ class MoodRecoveryCard extends ConsumerWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Keep logging — I\'ll learn how your moods flow from one to the next.',
+                context.l10n.keepLoggingRecovery,
                 style: TextStyle(color: context.onSurfaceMuted),
               ),
             ),
@@ -44,7 +45,7 @@ class MoodRecoveryCard extends ConsumerWidget {
             const Icon(Icons.swap_horiz, color: Color(0xFFE6A817)),
             const SizedBox(width: 8),
             Text(
-              'Mood Recovery Patterns',
+              context.l10n.moodRecoveryPatterns,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -53,7 +54,7 @@ class MoodRecoveryCard extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'How your mood usually flows from one day to the next.',
+          context.l10n.recoverySubtitle,
           style: Theme.of(context)
               .textTheme
               .bodySmall
@@ -185,7 +186,9 @@ class _TransitionTile extends StatelessWidget {
         ? const Color(0xFF8AC926)
         : from.color;
 
-    final verb = insight.isRecovery ? 'recovers to' : 'tends to become';
+    final verb = insight.isRecovery
+        ? context.l10n.recoversTo
+        : context.l10n.tendsToBecome;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -210,12 +213,16 @@ class _TransitionTile extends StatelessWidget {
           const SizedBox(width: 8),
           _MiniMood(mood: to),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              '${from.label} $verb ${to.label} '
-              'in ${(insight.probability * 100).toStringAsFixed(0)}% of cases '
-              '(${insight.count}×)',
-              style: Theme.of(context)
+           Expanded(
+             child: Text(
+               context.l10n.transitionSentence(
+                 from.label,
+                 verb,
+                 to.label,
+                 (insight.probability * 100).toStringAsFixed(0),
+                 insight.count,
+               ),
+               style: Theme.of(context)
                   .textTheme
                   .bodySmall
                   ?.copyWith(color: context.onSurface),

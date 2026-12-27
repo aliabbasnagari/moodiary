@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' as intl;
 
+import '../l10n/app_localizations.dart';
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
@@ -43,7 +46,8 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Edit entry · ${DateFormatHelper.format(widget.entry.loggedAt)}'),
+      title: Text(context.l10n.editEntryTitle(
+          DateFormatHelper.format(context.l10n, widget.entry.loggedAt))),
       content: SizedBox(
         width: 320,
         child: Column(
@@ -71,7 +75,7 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
             if (widget.entry.promptResponse != null &&
                 widget.entry.promptResponse!.isNotEmpty) ...[
               Text(
-                'Prompt response',
+                context.l10n.promptResponse,
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               const SizedBox(height: 4),
@@ -88,7 +92,7 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
             ],
             // Triggers
             Text(
-                'Triggers',
+                context.l10n.triggers,
                 style: Theme.of(context).textTheme.labelSmall,
               ),
               const SizedBox(height: 4),
@@ -133,9 +137,9 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
             // Note
             TextField(
               controller: _noteController,
-              decoration: const InputDecoration(
-                labelText: 'Note',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.note,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 3,
             ),
@@ -155,10 +159,10 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
               messenger
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(
-                  content: const Text('Entry deleted'),
+                  content: Text(context.l10n.entryDeleted),
                   duration: const Duration(seconds: 5),
                   action: SnackBarAction(
-                    label: 'Undo',
+                    label: context.l10n.undo,
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       notifier.addEntry(removed);
@@ -166,12 +170,12 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
                   ),
                 ));
             },
-            child: const Text('Delete'),
-         ),
-         TextButton(
-           onPressed: () => Navigator.pop(context),
-           child: const Text('Cancel'),
-         ),
+            child: Text(context.l10n.delete),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.cancel),
+          ),
          FilledButton(
            onPressed: () {
              HapticFeedback.mediumImpact();
@@ -183,8 +187,8 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
              ref.read(moodEntriesProvider.notifier).updateEntry(updated);
              Navigator.pop(context);
            },
-           child: const Text('Save'),
-         ),
+            child: Text(context.l10n.save),
+          ),
       ],
     );
   }
@@ -192,22 +196,18 @@ class _MoodEntryEditDialogState extends ConsumerState<MoodEntryEditDialog> {
 
 /// Simple date formatter used by the dialog title.
 class DateFormatHelper {
-  static String format(DateTime date) {
+  static String format(AppLocalizations l10n, DateTime date) {
     final now = DateTime.now();
     final day =
         '${date.year}-${date.month}-${date.day}';
     final today = '${now.year}-${now.month}-${now.day}';
-    if (day == today) return 'Today';
+    if (day == today) return l10n.today;
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     if (date.year == yesterday.year &&
         date.month == yesterday.month &&
         date.day == yesterday.day) {
-      return 'Yesterday';
+      return l10n.yesterday;
     }
-    final monthNames = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${monthNames[date.month - 1]} ${date.day}';
+    return '${intl.DateFormat.MMM(l10n.localeName).format(date)} ${date.day}';
   }
 }

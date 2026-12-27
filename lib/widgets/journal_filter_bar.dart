@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/journal_filter_provider.dart';
 import 'app_card.dart';
@@ -39,7 +40,7 @@ class JournalFilterBar extends ConsumerWidget {
             const _VerticalDivider(),
             // Date range chips.
             _FilterChip(
-              label: 'Today',
+              label: context.l10n.today,
               selected: filter.dateRange == JournalDateRange.today,
               color: const Color(0xFF8AC926),
               onToggled: (on) => ref
@@ -47,7 +48,7 @@ class JournalFilterBar extends ConsumerWidget {
                   .update((f) => f.copyWith(dateRange: on ? JournalDateRange.today : JournalDateRange.all)),
             ),
             _FilterChip(
-              label: '7 days',
+              label: context.l10n.last7Days,
               selected: filter.dateRange == JournalDateRange.last7,
               color: const Color(0xFF4FC3F7),
               onToggled: (on) => ref
@@ -55,7 +56,7 @@ class JournalFilterBar extends ConsumerWidget {
                   .update((f) => f.copyWith(dateRange: on ? JournalDateRange.last7 : JournalDateRange.all)),
             ),
             _FilterChip(
-              label: '30 days',
+              label: context.l10n.last30Days,
               selected: filter.dateRange == JournalDateRange.last30,
               color: const Color(0xFFAB47BC),
               onToggled: (on) => ref
@@ -65,7 +66,7 @@ class JournalFilterBar extends ConsumerWidget {
             if (filter.isActive) ...[
               const _VerticalDivider(),
               _FilterChip(
-                label: 'Clear all',
+                label: context.l10n.clearAll,
                 selected: false,
                 color: const Color(0xFFE76F51),
                 onToggled: (on) => ref
@@ -120,11 +121,11 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
         onChanged: (v) => widget.ref
             .read(journalFilterProvider.notifier)
             .update((f) => f.copyWith(query: v)),
-        decoration: const InputDecoration(
-          hintText: 'Search notes or responses…',
-          prefixIcon: Icon(Icons.search, size: 18),
+        decoration: InputDecoration(
+          hintText: context.l10n.searchPlaceholder,
+          prefixIcon: const Icon(Icons.search, size: 18),
           isDense: true,
-          contentPadding: EdgeInsets.symmetric(vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(vertical: 8),
           border: InputBorder.none,
         ),
       ),

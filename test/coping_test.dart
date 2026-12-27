@@ -186,7 +186,11 @@ void main() {
             '{"breathing|${_dayKey(_todayNoon)}": 2}',
       });
       await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: CopingLibraryScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CopingLibraryScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
 
@@ -265,7 +269,11 @@ void main() {
       final repo = _FakeCopingRepository();
       await tester.pumpWidget(ProviderScope(
         overrides: [copingRepositoryProvider.overrideWithValue(repo)],
-        child: const MaterialApp(home: BreathingScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BreathingScreen(),
+        ),
       ));
       await tester.pump();
 
@@ -285,7 +293,11 @@ void main() {
       final repo = _FakeCopingRepository();
       await tester.pumpWidget(ProviderScope(
         overrides: [copingRepositoryProvider.overrideWithValue(repo)],
-        child: const MaterialApp(home: BreathingScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BreathingScreen(),
+        ),
       ));
       await tester.pump();
 
@@ -306,7 +318,11 @@ void main() {
       final repo = _FakeCopingRepository();
       await tester.pumpWidget(ProviderScope(
         overrides: [copingRepositoryProvider.overrideWithValue(repo)],
-        child: const MaterialApp(home: GroundingScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GroundingScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
 
@@ -337,7 +353,11 @@ void main() {
         MoodEntry(mood: Mood.sad, loggedAt: _todayNoon),
       ]);
       await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: ThoughtRecordScreen()),
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ThoughtRecordScreen(),
+        ),
       ));
       await tester.pumpAndSettle();
 

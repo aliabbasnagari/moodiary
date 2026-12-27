@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/highlights_provider.dart';
 import 'app_card.dart';
@@ -43,14 +44,14 @@ class HighlightsCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Your Highlights',
+                  context.l10n.yourHighlights,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
               ),
               Text(
-                'Day 1: ${DateFormat('MMM d, yyyy').format(highlights.firstEntryDate != null ? _parse(highlights.firstEntryDate!) : DateTime.now())}',
+                context.l10n.firstDay(DateFormat('MMM d, yyyy').format(highlights.firstEntryDate != null ? _parse(highlights.firstEntryDate!) : DateTime.now())),
                 style: Theme.of(context)
                     .textTheme
                     .labelSmall
@@ -95,14 +96,14 @@ class HighlightsCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${highlights.longestStreak}-day streak',
+                        context.l10n.dayStreak(highlights.longestStreak),
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       Text(
-                        'Longest run · ${highlights.totalDaysLogged} day${highlights.totalDaysLogged == 1 ? '' : 's'} logged total',
+                        context.l10n.longestRunSummary(highlights.totalDaysLogged),
                         style: Theme.of(context)
                             .textTheme
                             .bodySmall
@@ -117,7 +118,7 @@ class HighlightsCard extends ConsumerWidget {
           const SizedBox(height: 12),
           // Top days.
           Text(
-            'Your happiest days',
+            context.l10n.yourHappiestDays,
             style:
                 Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
@@ -200,7 +201,10 @@ class _TopDayTile extends StatelessWidget {
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${day.entryCount} check-in${day.entryCount == 1 ? '' : 's'} · mostly ${mood?.label ?? 'mixed'}',
+                  context.l10n.topDaySummary(
+                    day.entryCount,
+                    mood?.label ?? context.l10n.mixed,
+                  ),
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall

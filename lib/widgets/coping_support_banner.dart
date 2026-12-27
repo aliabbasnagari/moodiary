@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../screens/coping_library_screen.dart';
 import '../state/mood_entries_provider.dart';
@@ -36,12 +37,12 @@ class CopingSupportBanner extends ConsumerWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: Icon(Icons.favorite_border, color: mood.color),
-        title: const Text(
-          'Rough day?',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          context.l10n.roughDay,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: const Text(
-          'A few small tools can help — breathing, grounding, or a thought record.',
+        subtitle: Text(
+          context.l10n.roughDayBody,
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -53,7 +54,7 @@ class CopingSupportBanner extends ConsumerWidget {
                   builder: (_) => const CopingLibraryScreen(),
                 ),
               ),
-              child: const Text('Open tools'),
+              child: Text(context.l10n.openTools),
             ),
             IconButton(
               icon: const Icon(Icons.close, size: 18),

@@ -305,9 +305,28 @@ suite stayed 194 green (three `coping_test.dart` pumps that bypass
 crisis + legal copy and model enum labels (Mood/Trigger/CopingTool/
 Achievement) until the ES/DE/HI translation-policy decision lands — safety
 copy and context-free labels need human review, and the clipboard export
-shares the mood labels. ⏳ Remaining: wave 2–3 extraction (remaining
-widgets + deferred groups), ES/DE/HI arb files (blocked on translation
-policy), beta/release channels (store consoles). Suite: 194 tests green.
+shares the mood labels. ✅ Waves 2–4 extracted (2026-12-28): every
+remaining screen and widget — logging/edit/export/goal/restore dialogs,
+timeline, picker, today + goal cards, nudge/coping banners, filter bar,
+week strip, forecast card, and all eight stats cards (recap, streak,
+heatmap, highlights, accuracy, trend, recovery, triggers), plus the
+weekly-report, thought-record, breathing, grounding, and coping-library
+screens. 255 arb keys total; output string-identical throughout (tests
+are the gate — two real catches: straight-vs-curly apostrophes in
+`doesn't`/`Couldn't`, and gen-l10n leaving bare `#` literal in plural
+branches, fixed by using explicit `{count}` references). Three test
+files that pump screens directly (bypassing `MoodiaryApp`) now register
+the l10n delegate. ✅ Phase-6 localization exit criterion is now
+lint-enforced: `test/l10n_guard_test.dart` scans `lib/` for literals in
+`Text(...)`/tooltip/label/title/subtitle/hint parameters and fails on
+anything not allowlisted; the allowlist is six reasoned entries (main.dart
+window title, `lib/models/` enum + achievement titles, crisis/legal
+screens, reminder-service notification copy, forecast-provider label) and
+is documented shrink-only. ⏳ Remaining: ES/DE/HI arb files (blocked on
+the translation-policy decision), wave-3 design groups (model labels,
+provider-generated insight sentences, share/export text, OS notification
+copy — all currently English-by-design in the allowlist), beta/release
+channels (store consoles). Suite: 195 tests green.
 
 ---
 

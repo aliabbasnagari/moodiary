@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../models/mood_exporter.dart';
 import '../models/trigger.dart';
@@ -51,10 +52,10 @@ class WeeklyReportScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your week'),
+        title: Text(context.l10n.yourWeek),
         actions: [
           IconButton(
-            tooltip: 'Share this week',
+            tooltip: context.l10n.shareThisWeek,
             icon: const Icon(Icons.share_outlined),
             onPressed: recent.isEmpty
                 ? null
@@ -62,7 +63,7 @@ class WeeklyReportScreen extends ConsumerWidget {
                     HapticFeedback.mediumImpact();
                     await ShareService.share(
                       MoodExporter.weeklySummary(entries, days: 7),
-                      title: 'Moodiary — this week',
+                      title: context.l10n.weekShareTitle,
                     );
                   },
           ),
@@ -78,7 +79,7 @@ class WeeklyReportScreen extends ConsumerWidget {
                     Icon(Icons.event_note, size: 48, color: context.onSurfaceFaint),
                     const SizedBox(height: 16),
                     Text(
-                      'No moods logged in the last 7 days.',
+                      context.l10n.reportEmptyTitle,
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -86,7 +87,7 @@ class WeeklyReportScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Log a few and your weekly patterns will appear here.',
+                      context.l10n.reportEmptyBody,
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium
@@ -128,11 +129,11 @@ class WeeklyReportScreen extends ConsumerWidget {
                     HapticFeedback.mediumImpact();
                     await ShareService.share(
                       MoodExporter.weeklySummary(entries, days: 7),
-                      title: 'Moodiary — this week',
+                      title: context.l10n.weekShareTitle,
                     );
                   },
-                  label: const Text('Share this week',
-                      style: TextStyle(fontSize: 16)),
+                  label: Text(context.l10n.shareThisWeek,
+                      style: const TextStyle(fontSize: 16)),
                 ),
               ],
             ),
@@ -164,7 +165,7 @@ class _HeaderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('This week', style: context.cardTitle),
+              Text(context.l10n.thisWeek, style: context.cardTitle),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -195,7 +196,7 @@ class _HeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$count ${count == 1 ? 'mood' : 'moods'} logged',
+            context.l10n.moodsLogged(count),
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -219,7 +220,7 @@ class _DistributionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Mood mix', style: context.cardTitle),
+          Text(context.l10n.moodMix, style: context.cardTitle),
           const SizedBox(height: 16),
           for (final mood in Mood.values)
             Padding(
@@ -279,7 +280,7 @@ class _TriggersCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Top triggers', style: context.cardTitle),
+          Text(context.l10n.topTriggers, style: context.cardTitle),
           const SizedBox(height: 16),
           for (final entry in triggers)
             Padding(
@@ -345,11 +346,11 @@ class _TopDayCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Most active day',
+                Text(context.l10n.mostActiveDay,
                     style: context.cardTitle),
                 const SizedBox(height: 4),
                 Text(
-                  '$day — $count ${count == 1 ? 'log' : 'logs'}',
+                  context.l10n.activeDayCount(day, count),
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium

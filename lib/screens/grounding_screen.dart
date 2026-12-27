@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/coping_content.dart';
+import '../l10n/context.dart';
 import '../models/coping.dart';
 import '../state/coping_provider.dart';
 import '../widgets/app_card.dart';
@@ -29,7 +30,7 @@ class _GroundingScreenState extends ConsumerState<GroundingScreen> {
     await ref.read(copingProvider.notifier).record(CopingTool.grounding);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Grounding complete — welcome back.')),
+      SnackBar(content: Text(context.l10n.groundingComplete)),
     );
   }
 
@@ -39,7 +40,7 @@ class _GroundingScreenState extends ConsumerState<GroundingScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('5-4-3-2-1 grounding'),
+        title: Text(context.l10n.groundingTitle),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -86,7 +87,10 @@ class _GroundingScreenState extends ConsumerState<GroundingScreen> {
                   onPressed: _checked.length == _steps.length && !_completed
                       ? _complete
                       : null,
-                  child: Text(_completed ? 'Completed' : 'Complete'),
+                  child: Text(
+                      _completed
+                          ? context.l10n.completed
+                          : context.l10n.complete),
                 ),
                 if (guide.note != null) ...[
                   const SizedBox(height: 16),

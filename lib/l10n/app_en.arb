@@ -138,5 +138,505 @@
   "testSent": "Test notification sent — check your notification shade.",
   "testFailed": "Couldn’t send a test notification on this device.",
   "remindersUnsupported": "Reminders aren’t supported on this device.",
-  "reminderSheetSubtitle": "A gentle nudge to log how you feel — even on busy days."
+  "reminderSheetSubtitle": "A gentle nudge to log how you feel — even on busy days.",
+
+  "editEntryTitle": "Edit entry · {date}",
+  "@editEntryTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "promptResponse": "Prompt response",
+  "triggers": "Triggers",
+  "note": "Note",
+  "save": "Save",
+
+  "loggedMood": "Logged: {mood}",
+  "@loggedMood": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingMood": "Logging {mood}",
+  "@loggingMood": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "logMood": "Log {mood}",
+  "@logMood": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "loggingSheetSubtitle": "Add as much or as little as you like.",
+  "anotherPrompt": "Another prompt",
+  "yourResponseOptional": "Your response (optional)",
+  "whatPlayedAPart": "What played a part?",
+  "addANoteOptional": "Add a note (optional)",
+
+  "logMoodFirst": "Log a mood first — nothing to export yet.",
+  "shareAsText": "Share as text",
+  "shareAsTextSubtitle": "A readable diary you can paste anywhere.",
+  "shareAsCsv": "Share as CSV",
+  "shareAsCsvSubtitle": "One row per entry, ready for a spreadsheet.",
+  "backupAsJson": "Backup as JSON",
+  "backupAsJsonSubtitle": "A restorable copy — use Restore in Settings.",
+  "shareTitleDiary": "Moodiary diary",
+  "shareTitleCsv": "Moodiary CSV",
+  "shareTitleBackup": "Moodiary backup",
+  "close": "Close",
+  "copiedToClipboard": "Copied to clipboard",
+  "shareFailed": "Couldn't share on this device.",
+
+  "weekly": "Weekly",
+  "checkInsPerDay": "How many check-ins per day?",
+  "checkInsPerWeek": "How many check-ins per week?",
+
+  "restoreBody": "Paste a Moodiary backup JSON below. This replaces your current entries — you can undo right after.",
+  "pasteBackupJson": "Paste backup JSON",
+  "invalidBackup": "That doesn't look like a Moodiary backup.",
+  "restoredCount": "Restored {count,plural,=1{1 entry}other{{count} entries}}.",
+  "@restoredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restore": "Restore",
+
+  "tapAFaceAbove": "Tap a face above to log one",
+  "noMoodsYet": "No moods yet",
+  "moodSemantic": "{mood} mood",
+  "@moodSemantic": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "loggedCount": "{count} logged",
+  "@loggedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notLoggedInYet": "Not logged yet — tap a face below.",
+  "loggedAt": "Logged at {time}",
+  "@loggedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editLoggingGoal": "Edit logging goal",
+  "dailyGoal": "Daily goal",
+  "weeklyGoal": "Weekly goal",
+  "goalReached": "Goal reached!",
+  "currentOfTarget": "{current} of {target} logged",
+  "@currentOfTarget": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tapToChangeDailyTarget": "Tap to change your daily target",
+  "tapToChangeWeeklyTarget": "Tap to change your weekly target",
+  "last7Days": "7 days",
+  "last30Days": "30 days",
+  "clearAll": "Clear all",
+  "searchPlaceholder": "Search notes or responses…",
+  "thinkingOfYou": "Thinking of you",
+  "haventLoggedInToday": "You haven't logged a mood yet today.",
+  "remindMeLater": "Remind me later",
+  "thisWeek": "This week",
+  "noMoodLogged": "No mood logged",
+  "roughDay": "Rough day?",
+  "roughDayBody": "A few small tools can help — breathing, grounding, or a thought record.",
+  "openTools": "Open tools",
+  "todaysForecast": "Today's forecast",
+  "confidencePercent": "{percent}% confidence",
+  "@confidencePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "feelingLowTryCopingTool": "Feeling low? Try a coping tool",
+
+  "yourWeekAtAGlance": "Your Week at a Glance",
+  "shareWeek": "Share week",
+  "copySummary": "Copy summary",
+  "mostlyHappiness": "Mostly {mood} · {percent}% happiness",
+  "@mostlyHappiness": {
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mostLoggedTrigger": "Most logged trigger: {trigger}",
+  "@mostLoggedTrigger": {
+    "placeholders": {
+      "trigger": {
+        "type": "String"
+      }
+    }
+  },
+  "moodsAcrossDays": "{entries} moods logged across {days,plural,=1{{days} day}other{{days} days}}",
+  "@moodsAcrossDays": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bestDay": "Best",
+  "hardestDay": "Hardest",
+  "weeklySummaryCopied": "Weekly summary copied",
+  "recapShareSubject": "Moodiary Weekly Recap",
+
+  "streakAchievements": "Streak & Achievements",
+  "achievements": "Achievements",
+  "unlockedCount": "{unlocked} / {total} unlocked",
+  "@unlockedCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "logTodayToStart": "Log today to start a new streak.",
+  "todaysLogged": "Today’s logged — nicely done.",
+  "logTodayToKeepAlive": "Log today to keep the streak alive.",
+  "daysInARow": "{count,plural,=1{{count} day in a row}other{{count} days in a row}}",
+  "@daysInARow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missedDaysCovered": "{count,plural,=1{1 missed day covered — your weekly goal kept the streak alive}other{{count} missed days covered — your weekly goal kept the streak alive}}",
+  "@missedDaysCovered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newAchievement": "New achievement: {title}",
+  "@newAchievement": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "newAchievementsUnlocked": "{count} new achievements unlocked",
+  "@newAchievementsUnlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "celebrate": "Celebrate",
+  "unlocked": "Unlocked",
+  "progressCount": "{current} / {target}",
+  "@progressCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tierAchievement": "{tier} achievement",
+  "@tierAchievement": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "progressRemaining": "{current} / {target} · {remaining} to go",
+  "@progressRemaining": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+
+  "moodTrend": "Mood trend",
+  "days14": "14 days",
+  "days30": "30 days",
+  "trendEmptyHint": "Log moods on at least two different days to see your trend.",
+  "trendSemantic": "Line chart of daily mood over the last {days} days. {logged,plural,=1{{logged} day logged}other{{logged} days logged}}.",
+  "@trendSemantic": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "logged": {
+        "type": "int"
+      }
+    }
+  },
+
+  "keepLoggingPatterns": "Keep logging with triggers and I'll surface your personal patterns here.",
+  "yourPatterns": "Your Patterns",
+  "keepLoggingRecovery": "Keep logging — I'll learn how your moods flow from one to the next.",
+  "moodRecoveryPatterns": "Mood Recovery Patterns",
+  "recoverySubtitle": "How your mood usually flows from one day to the next.",
+  "recoversTo": "recovers to",
+  "tendsToBecome": "tends to become",
+  "transitionSentence": "{from} {verb} {to} in {percent}% of cases ({count}×)",
+  "@transitionSentence": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "verb": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "moodCalendar": "Mood calendar",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "calendarHint": "Each day is colored by your most recent log — tap a day for details.",
+  "calendarDaySemantics": "{date}: {mood}",
+  "@calendarDaySemantics": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "noEntry": "no entry",
+  "checkInsThatDay": "{count,plural,=1{{count} check-in that day}other{{count} check-ins that day}}",
+  "@checkInsThatDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "yourHighlights": "Your Highlights",
+  "firstDay": "Day 1: {date}",
+  "@firstDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayStreak": "{count}-day streak",
+  "@dayStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "longestRunSummary": "Longest run · {count,plural,=1{{count} day logged total}other{{count} days logged total}}",
+  "@longestRunSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourHappiestDays": "Your happiest days",
+  "topDaySummary": "{count,plural,=1{{count} check-in}other{{count} check-ins}} · mostly {mood}",
+  "@topDaySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "mixed": "mixed",
+
+  "accuracyEmpty": "I'll start tracking forecast accuracy as you log moods.",
+  "forecastAccuracy": "Forecast accuracy",
+  "pctRight": "{pct}% right",
+  "@pctRight": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyBasis": "Based on {count,plural,=1{{count} forecast}other{{count} forecasts}} · last {streak} in a row correct",
+  "@accuracyBasis": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+
+  "yourWeek": "Your week",
+  "shareThisWeek": "Share this week",
+  "weekShareTitle": "Moodiary — this week",
+  "reportEmptyTitle": "No moods logged in the last 7 days.",
+  "reportEmptyBody": "Log a few and your weekly patterns will appear here.",
+  "moodsLogged": "{count,plural,=1{{count} mood logged}other{{count} moods logged}}",
+  "@moodsLogged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moodMix": "Mood mix",
+  "topTriggers": "Top triggers",
+  "mostActiveDay": "Most active day",
+  "activeDayCount": "{day} — {count,plural,=1{{count} log}other{{count} logs}}",
+  "@activeDayCount": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "thoughtRecord": "Thought record",
+  "thoughtSaved": "Saved to your thought journal.",
+  "situationLabel": "Situation (optional)",
+  "situationHint": "Where were you? What happened?",
+  "thoughtLabel": "The thought *",
+  "thoughtHint": "Write it exactly as it landed.",
+  "evidenceLabel": "Evidence for / against (optional)",
+  "evidenceHint": "Facts, not feelings.",
+  "balancedLabel": "A balanced thought *",
+  "balancedHint": "Fairer, not forced-positive.",
+  "saving": "Saving…",
+  "saveRecord": "Save record",
+  "recentRecords": "Recent records",
+  "thoughtPrefix": "Thought: {text}",
+  "@thoughtPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "evidencePrefix": "Evidence: {text}",
+  "@evidencePrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "balancedPrefix": "Balanced: {text}",
+  "@balancedPrefix": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+
+  "breatheIn": "Breathe in",
+  "hold": "Hold",
+  "breatheOut": "Breathe out",
+  "breathingSessionComplete": "Session complete — nice work.",
+  "boxBreathing": "Box breathing",
+  "roundOf": "Round {current} of {total}",
+  "@roundOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "finishSession": "Finish session",
+  "howItWorks": "How it works",
+  "sessionComplete": "Session complete",
+  "fourRoundsDone": "Four rounds done. Notice how you feel before moving on.",
+  "done": "Done",
+
+  "groundingComplete": "Grounding complete — welcome back.",
+  "groundingTitle": "5-4-3-2-1 grounding",
+  "completed": "Completed",
+  "complete": "Complete",
+
+  "copingTools": "Coping tools",
+  "copingLibraryIntro": "Small tools for rough moments. Nothing here is medical advice — just things that help many people feel a little steadier.",
+  "needUrgentHelp": "Need urgent help instead?",
+  "usedToday": "{count}× today",
+  "@usedToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

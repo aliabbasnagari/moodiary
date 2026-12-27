@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/mood_entries_provider.dart';
 import 'app_card.dart';
@@ -39,7 +41,7 @@ class WeekMoodStrip extends ConsumerWidget {
         Row(
           children: [
             Text(
-              'This week',
+              context.l10n.thisWeek,
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -94,9 +96,9 @@ class _DayCell extends StatelessWidget {
   final List<Mood> moods;
   final bool isToday;
 
-  String get _tooltip {
+  String _tooltip(AppLocalizations l10n) {
     final date = DateFormat('EEE, MMM d').format(day);
-    if (moods.isEmpty) return '$date · No mood logged';
+    if (moods.isEmpty) return '$date · ${l10n.noMoodLogged}';
     return '$date · ${moods.map((m) => m.label).join(', ')}';
   }
 
@@ -108,7 +110,7 @@ class _DayCell extends StatelessWidget {
         );
 
     return Tooltip(
-      message: _tooltip,
+      message: _tooltip(context.l10n),
       child: Column(
         children: [
           Text(DateFormat('EE').format(day), style: labelStyle),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/coping_content.dart';
+import '../l10n/context.dart';
 import '../models/coping.dart';
 import '../state/coping_provider.dart';
 import '../widgets/app_card.dart';
@@ -64,12 +65,12 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
     _lastValue = value;
   }
 
-  String get _phaseLabel {
+  String _phaseLabel(BuildContext context) {
     final v = _controller.value;
-    if (v < 0.25) return 'Breathe in';
-    if (v < 0.5) return 'Hold';
-    if (v < 0.75) return 'Breathe out';
-    return 'Hold';
+    if (v < 0.25) return context.l10n.breatheIn;
+    if (v < 0.5) return context.l10n.hold;
+    if (v < 0.75) return context.l10n.breatheOut;
+    return context.l10n.hold;
   }
 
   /// Circle scale for the current animation position.
@@ -96,7 +97,7 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
     await ref.read(copingProvider.notifier).record(CopingTool.breathing);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Session complete — nice work.')),
+      SnackBar(content: Text(context.l10n.breathingSessionComplete)),
     );
   }
 
@@ -106,7 +107,7 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Box breathing'),
+        title: Text(context.l10n.boxBreathing),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -144,7 +145,7 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _phaseLabel,
+                        _phaseLabel(context),
                         style: Theme.of(context)
                             .textTheme
                             .headlineSmall
@@ -155,8 +156,9 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Round ${math.min(_rounds + 1, roundsPerSession)} '
-                        'of $roundsPerSession',
+                        context.l10n.roundOf(
+                            math.min(_rounds + 1, roundsPerSession),
+                            roundsPerSession),
                         style: Theme.of(context)
                             .textTheme
                             .bodySmall
@@ -165,13 +167,13 @@ class _BreathingScreenState extends ConsumerState<BreathingScreen>
                       const SizedBox(height: 12),
                       TextButton(
                         onPressed: _completeSession,
-                        child: const Text('Finish session'),
+                        child: Text(context.l10n.finishSession),
                       ),
                     ],
                   ),
                 const SizedBox(height: 24),
                 Text(
-                  'How it works',
+                  context.l10n.howItWorks,
                   style: Theme.of(context)
                       .textTheme
                       .titleSmall
@@ -227,7 +229,7 @@ class _CompletedPanel extends StatelessWidget {
           const Icon(Icons.check_circle, color: Color(0xFF4A90E2), size: 40),
           const SizedBox(height: 8),
           Text(
-            'Session complete',
+            context.l10n.sessionComplete,
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
@@ -235,7 +237,7 @@ class _CompletedPanel extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Four rounds done. Notice how you feel before moving on.',
+            context.l10n.fourRoundsDone,
             textAlign: TextAlign.center,
             style: Theme.of(context)
                 .textTheme
@@ -243,7 +245,8 @@ class _CompletedPanel extends StatelessWidget {
                 ?.copyWith(color: context.onSurfaceMuted),
           ),
           const SizedBox(height: 8),
-          FilledButton(onPressed: onDone, child: const Text('Done')),
+          FilledButton(
+              onPressed: onDone, child: Text(context.l10n.done)),
         ],
       ),
     );

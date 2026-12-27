@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:moodiary/l10n/app_localizations.dart';
 import 'package:moodiary/models/mood.dart';
 import 'package:moodiary/models/mood_entry_serializers.dart';
 import 'package:moodiary/widgets/mood_calendar_heatmap.dart';
@@ -50,7 +51,11 @@ Future<void> _pump(
   _seedPrefs(entries);
   await tester.pumpWidget(
     ProviderScope(
-      child: MaterialApp(home: Scaffold(body: child)),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
     ),
   );
   await tester.pumpAndSettle();

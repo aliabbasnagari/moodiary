@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/mood_entries_provider.dart';
 import 'app_card.dart';
@@ -50,7 +51,7 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
           Row(
             children: [
               Text(
-                'Mood trend',
+                context.l10n.moodTrend,
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -58,9 +59,11 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
               ),
               const Spacer(),
               SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 14, label: Text('14 days')),
-                  ButtonSegment(value: 30, label: Text('30 days')),
+                segments: [
+                  ButtonSegment(
+                      value: 14, label: Text(context.l10n.days14)),
+                  ButtonSegment(
+                      value: 30, label: Text(context.l10n.days30)),
                 ],
                 selected: {_days},
                 showSelectedIcon: false,
@@ -72,7 +75,7 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
           const SizedBox(height: 12),
           if (loggedDays < 2)
             Text(
-              'Log moods on at least two different days to see your trend.',
+              context.l10n.trendEmptyHint,
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -80,8 +83,7 @@ class _MoodTrendChartState extends ConsumerState<MoodTrendChart> {
             )
           else
             Semantics(
-              label: 'Line chart of daily mood over the last $_days days. '
-                  '$loggedDays ${loggedDays == 1 ? 'day' : 'days'} logged.',
+              label: context.l10n.trendSemantic(_days, loggedDays),
               excludeSemantics: true,
               child: CustomPaint(
                 size: const Size.fromHeight(120),

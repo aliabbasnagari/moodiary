@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/mood_prompts_provider.dart';
 import 'mood_face.dart';
@@ -91,7 +92,7 @@ class _MoodPickerButtonState extends State<_MoodPickerButton> {
           scale: _hovering ? 1.06 : 1.0,
           child: Semantics(
             button: true,
-            label: 'Log ${widget.mood.label}',
+            label: context.l10n.logMood(widget.mood.label),
             excludeSemantics: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,

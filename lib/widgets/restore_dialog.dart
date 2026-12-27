@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood_backup.dart';
 import '../state/mood_entries_provider.dart';
 
@@ -36,7 +37,7 @@ class _RestoreDialogState extends ConsumerState<_RestoreDialog> {
   void _restore() {
     final backup = MoodBackup.tryDecode(_controller.text);
     if (backup == null) {
-      setState(() => _error = 'That doesn\'t look like a Moodiary backup.');
+      setState(() => _error = context.l10n.invalidBackup);
       return;
     }
 
@@ -52,9 +53,9 @@ class _RestoreDialogState extends ConsumerState<_RestoreDialog> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('Restored $count entr${count == 1 ? 'y' : 'ies'}.'),
+        content: Text(context.l10n.restoredCount(count)),
         action: SnackBarAction(
-          label: 'Undo',
+          label: context.l10n.undo,
           onPressed: () => notifier.restoreAll(previous),
         ),
       ));
@@ -63,14 +64,13 @@ class _RestoreDialogState extends ConsumerState<_RestoreDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Restore from backup'),
+      title: Text(context.l10n.restoreFromBackup),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Paste a Moodiary backup JSON below. This replaces your current '
-            'entries — you can undo right after.',
+            context.l10n.restoreBody,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -79,8 +79,8 @@ class _RestoreDialogState extends ConsumerState<_RestoreDialog> {
             minLines: 2,
             maxLines: 5,
             onChanged: (_) => setState(() => _error = null),
-            decoration: const InputDecoration(
-              hintText: 'Paste backup JSON',
+            decoration: InputDecoration(
+              hintText: context.l10n.pasteBackupJson,
             ),
           ),
           if (_error != null) ...[
@@ -98,12 +98,12 @@ class _RestoreDialogState extends ConsumerState<_RestoreDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed:
               _controller.text.trim().isEmpty ? null : _restore,
-          child: const Text('Restore'),
+          child: Text(context.l10n.restore),
         ),
       ],
     );

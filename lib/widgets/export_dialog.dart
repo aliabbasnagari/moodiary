@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/context.dart';
 import '../models/mood_backup.dart';
 import '../models/mood_exporter.dart';
 import '../services/share_service.dart';
@@ -13,11 +15,11 @@ import 'app_card.dart';
 /// When there is nothing to export yet, a snackbar explains why instead.
 /// Shared by the home app bar and the Settings screen.
 void showExportDialog(BuildContext context, WidgetRef ref) {
+  final l10n = context.l10n;
   final entries = ref.read(moodEntriesProvider);
   if (entries.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Log a mood first — nothing to export yet.')),
+      SnackBar(content: Text(l10n.logMoodFirst)),
     );
     return;
   }
@@ -26,55 +28,55 @@ void showExportDialog(BuildContext context, WidgetRef ref) {
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: const Text('Export your diary'),
+        title: Text(l10n.exportYourDiary),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             _ExportTile(
               icon: Icons.description_outlined,
-              label: 'Share as text',
-              subtitle: 'A readable diary you can paste anywhere.',
+              label: l10n.shareAsText,
+              subtitle: l10n.shareAsTextSubtitle,
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(dialogContext);
                 Navigator.pop(dialogContext);
                 HapticFeedback.mediumImpact();
                 final outcome = await ShareService.share(
                   MoodExporter.diary(entries),
-                  title: 'Moodiary diary',
+                  title: l10n.shareTitleDiary,
                 );
-                _reportExport(messenger, outcome);
+                _reportExport(l10n, messenger, outcome);
               },
             ),
             const SizedBox(height: 8),
             _ExportTile(
               icon: Icons.table_view_outlined,
-              label: 'Share as CSV',
-              subtitle: 'One row per entry, ready for a spreadsheet.',
+              label: l10n.shareAsCsv,
+              subtitle: l10n.shareAsCsvSubtitle,
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(dialogContext);
                 Navigator.pop(dialogContext);
                 HapticFeedback.mediumImpact();
                 final outcome = await ShareService.share(
                   MoodExporter.csv(entries),
-                  title: 'Moodiary CSV',
+                  title: l10n.shareTitleCsv,
                 );
-                _reportExport(messenger, outcome);
+                _reportExport(l10n, messenger, outcome);
               },
             ),
             const SizedBox(height: 8),
             _ExportTile(
               icon: Icons.backup_outlined,
-              label: 'Backup as JSON',
-              subtitle: 'A restorable copy — use Restore in Settings.',
+              label: l10n.backupAsJson,
+              subtitle: l10n.backupAsJsonSubtitle,
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(dialogContext);
                 Navigator.pop(dialogContext);
                 HapticFeedback.mediumImpact();
                 final outcome = await ShareService.share(
                   MoodBackup.encode(entries),
-                  title: 'Moodiary backup',
+                  title: l10n.shareTitleBackup,
                 );
-                _reportExport(messenger, outcome);
+                _reportExport(l10n, messenger, outcome);
               },
             ),
           ],
@@ -82,7 +84,7 @@ void showExportDialog(BuildContext context, WidgetRef ref) {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       );
@@ -90,7 +92,7 @@ void showExportDialog(BuildContext context, WidgetRef ref) {
   );
 }
 
-void _reportExport(
+void _reportExport(AppLocalizations l10n,
     ScaffoldMessengerState messenger, ShareOutcome outcome) {
   switch (outcome) {
     case ShareOutcome.shared:
@@ -100,13 +102,13 @@ void _reportExport(
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-            const SnackBar(content: Text('Copied to clipboard')));
+            SnackBar(content: Text(l10n.copiedToClipboard)));
       break;
     case ShareOutcome.failed:
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Couldn\'t share on this device.')));
+        ..showSnackBar(SnackBar(
+            content: Text(l10n.shareFailed)));
       break;
   }
 }

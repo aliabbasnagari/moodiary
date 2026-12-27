@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/coping.dart';
 import '../state/coping_provider.dart';
 import '../widgets/app_card.dart';
@@ -28,7 +29,7 @@ class CopingLibraryScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Coping tools'),
+        title: Text(context.l10n.copingTools),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -40,9 +41,7 @@ class CopingLibraryScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(
-                  'Small tools for rough moments. Nothing here is medical '
-                  'advice — just things that help many people feel a little '
-                  'steadier.',
+                  context.l10n.copingLibraryIntro,
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
@@ -69,7 +68,7 @@ class CopingLibraryScreen extends ConsumerWidget {
                         builder: (_) => const CrisisSupportScreen(),
                       ),
                     ),
-                    child: const Text('Need urgent help instead?'),
+                    child: Text(context.l10n.needUrgentHelp),
                   ),
                 ),
               ],
@@ -131,9 +130,9 @@ class _ToolCard extends StatelessWidget {
               if (todayCount > 0)
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: Text(
-                    todayCount == 1 ? '1× today' : '$todayCount× today',
-                    style: Theme.of(context)
+                 child: Text(
+                     context.l10n.usedToday(todayCount),
+                     style: Theme.of(context)
                         .textTheme
                         .labelSmall
                         ?.copyWith(color: context.onSurfaceMuted),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
@@ -58,7 +59,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
           duration: const Duration(milliseconds: 1200),
           backgroundColor: widget.mood.color,
           content: Text(
-            'Logged: ${widget.mood.label}',
+            context.l10n.loggedMood(widget.mood.label),
             style: const TextStyle(color: Colors.black87),
           ),
         ),
@@ -110,14 +111,14 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Logging ${mood.label}',
+                              context.l10n.loggingMood(mood.label),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleLarge
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             Text(
-                            'Add as much or as little as you like.',
+                            context.l10n.loggingSheetSubtitle,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodySmall
@@ -163,7 +164,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                                      Icons.swap_horiz,
                                      size: 18,
                                      color: context.onSurfaceMuted),
-                                 tooltip: 'Another prompt',
+                                  tooltip: context.l10n.anotherPrompt,
                                 onPressed: () => setState(
                                   () => _promptIndex =
                                       (_promptIndex + 1) % widget.prompts.length,
@@ -174,10 +175,10 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                           TextField(
                             controller: _responseController,
                             autofocus: true,
-                            decoration: const InputDecoration(
-                              hintText: 'Your response (optional)',
+                            decoration: InputDecoration(
+                              hintText: context.l10n.yourResponseOptional,
                               isDense: true,
-                              border: OutlineInputBorder(),
+                              border: const OutlineInputBorder(),
                             ),
                           ),
                         ],
@@ -187,7 +188,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                   ],
                    // Triggers.
                    Text(
-                     'What played a part?',
+                     context.l10n.whatPlayedAPart,
                      style: Theme.of(context)
                          .textTheme
                          .labelLarge
@@ -235,9 +236,9 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                   // Note.
                   TextField(
                     controller: _noteController,
-                    decoration: const InputDecoration(
-                      labelText: 'Add a note (optional)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.addANoteOptional,
+                      border: const OutlineInputBorder(),
                     ),
                     maxLines: 2,
                   ),
@@ -256,7 +257,7 @@ class _MoodLoggingSheetState extends ConsumerState<MoodLoggingSheet> {
                       ),
                       onPressed: _save,
                       child: Text(
-                        'Log ${mood.label}',
+                        context.l10n.logMood(mood.label),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../state/mood_calendar_provider.dart';
 import 'app_card.dart';
@@ -51,7 +52,7 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
           Row(
             children: [
               Text(
-                'Mood calendar',
+                context.l10n.moodCalendar,
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -59,7 +60,7 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: context.l10n.previousMonth,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.chevron_left),
                 onPressed: () => setState(() =>
@@ -77,7 +78,7 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: context.l10n.nextMonth,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.chevron_right),
                 onPressed: canGoNext
@@ -162,7 +163,7 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Each day is colored by your most recent log — tap a day for details.',
+            context.l10n.calendarHint,
             style: Theme.of(context)
                 .textTheme
                 .labelSmall
@@ -211,8 +212,10 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
 
     if (isFuture) return cell;
 
-    final semanticsLabel = '${DateFormat.MMMd().format(date)}: '
-        '${mood?.label ?? 'no entry'}';
+    final semanticsLabel = context.l10n.calendarDaySemantics(
+      DateFormat.MMMd().format(date),
+      mood?.label ?? context.l10n.noEntry,
+    );
 
     cell = Tooltip(
       message: semanticsLabel,
@@ -283,8 +286,7 @@ class _MoodCalendarHeatmapState extends ConsumerState<MoodCalendarHeatmap> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${entries.length} check-in'
-                        '${entries.length == 1 ? '' : 's'} that day',
+                        context.l10n.checkInsThatDay(entries.length),
                         style: theme.textTheme.labelMedium
                             ?.copyWith(color: context.onSurfaceMuted),
                       ),

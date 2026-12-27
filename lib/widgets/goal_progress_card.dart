@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/goal.dart';
 import '../state/goals_provider.dart';
 import 'app_card.dart';
@@ -28,7 +29,7 @@ class GoalProgressCard extends ConsumerWidget {
     final color = done ? const Color(0xFF8AC926) : const Color(0xFFFFC857);
 
     return Tooltip(
-      message: 'Edit logging goal',
+      message: context.l10n.editLoggingGoal,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -60,7 +61,9 @@ class GoalProgressCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isDaily ? 'Daily goal' : 'Weekly goal',
+                        isDaily
+                            ? context.l10n.dailyGoal
+                            : context.l10n.weeklyGoal,
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall
@@ -68,8 +71,8 @@ class GoalProgressCard extends ConsumerWidget {
                       ),
                       Text(
                         done
-                            ? 'Goal reached!'
-                            : '$current of $target logged',
+                            ? context.l10n.goalReached
+                            : context.l10n.currentOfTarget(current, target),
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: done ? const Color(0xFF8AC926) : null,
@@ -77,8 +80,8 @@ class GoalProgressCard extends ConsumerWidget {
                       ),
                       Text(
                         isDaily
-                            ? 'Tap to change your daily target'
-                            : 'Tap to change your weekly target',
+                            ? context.l10n.tapToChangeDailyTarget
+                            : context.l10n.tapToChangeWeeklyTarget,
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall

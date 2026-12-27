@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../l10n/context.dart';
 import '../models/mood.dart';
 import '../models/trigger.dart';
 import '../state/mood_entries_provider.dart';
@@ -13,17 +14,18 @@ import 'mood_face.dart';
 class MoodTimeline extends ConsumerWidget {
   const MoodTimeline({
     super.key,
-    this.emptyHint = 'Tap a face above to log one',
+    this.emptyHint,
   });
 
-  final String emptyHint;
+  final String? emptyHint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entries = ref.watch(recentMoodEntriesProvider);
 
     if (entries.isEmpty) {
-      return _emptyState(context, hint: emptyHint);
+      return _emptyState(context,
+          hint: emptyHint ?? context.l10n.tapAFaceAbove);
     }
 
     // 240 (not 220): a card with trigger chips *and* a note needs ~221px;
@@ -56,7 +58,7 @@ class MoodTimeline extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'No moods yet',
+              context.l10n.noMoodsYet,
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
@@ -152,7 +154,8 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                       mood: entry.mood,
                       size: 72.0,
                       animation: _controller.value,
-                      semanticLabel: '${entry.mood.label} mood',
+                      semanticLabel:
+                          context.l10n.moodSemantic(entry.mood.label),
                     ),
                     const SizedBox(height: 6),
                     Column(
@@ -241,17 +244,17 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
                          Row(
                            mainAxisSize: MainAxisSize.min,
                            children: [
+                              _CardActionIcon(
+                               icon: Icons.edit_outlined,
+                               tooltip: context.l10n.editEntry,
+                               onTap: () => _showEditDialog(context),
+                             ),
+                             const SizedBox(width: 8),
                              _CardActionIcon(
-                              icon: Icons.edit_outlined,
-                              tooltip: 'Edit entry',
-                              onTap: () => _showEditDialog(context),
-                            ),
-                            const SizedBox(width: 8),
-                            _CardActionIcon(
-                              icon: Icons.delete_outline,
-                              tooltip: 'Delete entry',
-                              onTap: () => _confirmDelete(context),
-                            ),
+                               icon: Icons.delete_outline,
+                               tooltip: context.l10n.deleteEntry,
+                               onTap: () => _confirmDelete(context),
+                             ),
                           ],
                         ),
                       ],
@@ -277,21 +280,19 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete entry?'),
-        content: const Text(
-          'This will remove the mood entry from your journal and timeline.',
-        ),
+        title: Text(context.l10n.deleteEntryTitle),
+        content: Text(context.l10n.deleteEntryBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.red,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -304,10 +305,10 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: const Text('Entry deleted'),
+          content: Text(context.l10n.entryDeleted),
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.l10n.undo,
             onPressed: () {
               HapticFeedback.selectionClick();
               notifier.addEntry(removed);
@@ -322,8 +323,8 @@ class _TimelineCardState extends ConsumerState<_TimelineCard>
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(when.year, when.month, when.day);
     final diff = today.difference(day).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
+    if (diff == 0) return context.l10n.today;
+    if (diff == 1) return context.l10n.yesterday;
     return DateFormat('EEE, MMM d').format(when);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../state/goals_provider.dart';
 import 'app_card.dart';
 
@@ -25,12 +26,12 @@ class MoodNudgeBanner extends ConsumerWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: const Icon(Icons.holiday_village_outlined,
             color: Color(0xFFE6A817)),
-        title: const Text(
-          'Thinking of you',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          context.l10n.thinkingOfYou,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: const Text(
-          'You haven\'t logged a mood yet today.',
+        subtitle: Text(
+          context.l10n.haventLoggedInToday,
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -38,7 +39,7 @@ class MoodNudgeBanner extends ConsumerWidget {
             TextButton(
               onPressed: () =>
                   ref.read(nudgeDismissedProvider.notifier).state = true,
-              child: const Text('Remind me later'),
+              child: Text(context.l10n.remindMeLater),
             ),
             IconButton(
               icon: const Icon(Icons.close, size: 18),

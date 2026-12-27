@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../data/coping_content.dart';
 import '../data/repositories_provider.dart';
+import '../l10n/context.dart';
 import '../models/coping.dart';
 import '../state/coping_provider.dart';
 import '../state/mood_entries_provider.dart';
@@ -83,7 +84,7 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saved to your thought journal.')),
+      SnackBar(content: Text(context.l10n.thoughtSaved)),
     );
   }
 
@@ -97,7 +98,7 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thought record'),
+        title: Text(context.l10n.thoughtRecord),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -121,9 +122,9 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
                   textInputAction: TextInputAction.next,
                   maxLines: 2,
                   minLines: 1,
-                  decoration: const InputDecoration(
-                    labelText: 'Situation (optional)',
-                    hintText: 'Where were you? What happened?',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.situationLabel,
+                    hintText: context.l10n.situationHint,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -133,9 +134,9 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
                   maxLines: 2,
                   minLines: 1,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'The thought *',
-                    hintText: 'Write it exactly as it landed.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.thoughtLabel,
+                    hintText: context.l10n.thoughtHint,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -144,9 +145,9 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
                   textInputAction: TextInputAction.next,
                   maxLines: 2,
                   minLines: 1,
-                  decoration: const InputDecoration(
-                    labelText: 'Evidence for / against (optional)',
-                    hintText: 'Facts, not feelings.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.evidenceLabel,
+                    hintText: context.l10n.evidenceHint,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -156,15 +157,17 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
                   maxLines: 2,
                   minLines: 1,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'A balanced thought *',
-                    hintText: 'Fairer, not forced-positive.',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.balancedLabel,
+                    hintText: context.l10n.balancedHint,
                   ),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _canSave && !_saving ? _save : null,
-                  child: Text(_saving ? 'Saving…' : 'Save record'),
+                  child: Text(_saving
+                      ? context.l10n.saving
+                      : context.l10n.saveRecord),
                 ),
                 const SizedBox(height: 24),
                 records.maybeWhen(
@@ -175,7 +178,7 @@ class _ThoughtRecordScreenState extends ConsumerState<ThoughtRecordScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Recent records',
+                              context.l10n.recentRecords,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
@@ -233,13 +236,13 @@ class _RecordCard extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Text(
-            'Thought: ${record.thought}',
+            context.l10n.thoughtPrefix(record.thought),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (record.evidence.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Evidence: ${record.evidence}',
+              context.l10n.evidencePrefix(record.evidence),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -248,7 +251,7 @@ class _RecordCard extends StatelessWidget {
           ],
           const SizedBox(height: 4),
           Text(
-            'Balanced: ${record.balanced}',
+            context.l10n.balancedPrefix(record.balanced),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

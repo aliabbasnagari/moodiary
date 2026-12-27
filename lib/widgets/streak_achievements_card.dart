@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../models/achievement.dart';
 import '../state/achievements_provider.dart';
 import '../state/goals_provider.dart';
@@ -39,14 +40,14 @@ class StreakAchievementsCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Streak & Achievements',
+                  context.l10n.streakAchievements,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
               ),
               Text(
-                '$unlockedCount / ${progress.length} unlocked',
+                context.l10n.unlockedCount(unlockedCount, progress.length),
                 style: Theme.of(context)
                     .textTheme
                     .labelSmall
@@ -73,7 +74,7 @@ class StreakAchievementsCard extends ConsumerWidget {
           ],
           const SizedBox(height: 16),
           Text(
-            'Achievements',
+            context.l10n.achievements,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -124,10 +125,10 @@ class _StreakHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = currentStreak > 0;
     final status = currentStreak == 0
-        ? 'Log today to start a new streak.'
+        ? context.l10n.logTodayToStart
         : loggedToday
-            ? 'Today\u2019s logged — nicely done.'
-            : 'Log today to keep the streak alive.';
+            ? context.l10n.todaysLogged
+            : context.l10n.logTodayToKeepAlive;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -164,7 +165,7 @@ class _StreakHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$currentStreak day${currentStreak == 1 ? '' : 's'} in a row',
+                      context.l10n.daysInARow(currentStreak),
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
@@ -190,12 +191,10 @@ class _StreakHero extends StatelessWidget {
               children: [
                 const Icon(Icons.ac_unit, size: 14, color: Color(0xFF4A90E2)),
                 const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    protectedDays == 1
-                        ? '1 missed day covered — your weekly goal kept the streak alive.'
-                        : '$protectedDays missed days covered — your weekly goal kept the streak alive.',
-                    style: Theme.of(context)
+                 Expanded(
+                   child: Text(
+                     context.l10n.missedDaysCovered(protectedDays),
+                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
                         ?.copyWith(color: const Color(0xFF4A90E2)),
@@ -235,21 +234,21 @@ class _CelebrationBanner extends StatelessWidget {
         children: [
           const Icon(Icons.celebration, color: Color(0xFFE6A817)),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              count == 1
-                  ? 'New achievement: $firstTitle'
-                  : '$count new achievements unlocked',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-          TextButton(
-            onPressed: onCelebrate,
-            child: const Text('Celebrate'),
-          ),
+           Expanded(
+             child: Text(
+               count == 1
+                   ? context.l10n.newAchievement(firstTitle)
+                   : context.l10n.newAchievementsUnlocked(count),
+               style: Theme.of(context)
+                   .textTheme
+                   .bodySmall
+                   ?.copyWith(fontWeight: FontWeight.w600),
+             ),
+           ),
+           TextButton(
+             onPressed: onCelebrate,
+             child: Text(context.l10n.celebrate),
+           ),
         ],
       ),
     );
@@ -336,7 +335,10 @@ class _AchievementBadge extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              unlocked ? 'Unlocked' : '${progress.current} / ${progress.target}',
+              unlocked
+                  ? context.l10n.unlocked
+                  : context.l10n.progressCount(
+                      progress.current, progress.target),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: unlocked ? tier.color : context.onSurfaceFaint,
                   ),
@@ -409,7 +411,7 @@ class _AchievementDetailSheet extends ConsumerWidget {
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
-                          '${tier.label} achievement',
+                          context.l10n.tierAchievement(tier.label),
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
@@ -435,7 +437,7 @@ class _AchievementDetailSheet extends ConsumerWidget {
                     Icon(Icons.check_circle, color: tier.color, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Unlocked',
+                      context.l10n.unlocked,
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall
@@ -455,7 +457,8 @@ class _AchievementDetailSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${progress.current} / ${progress.target} · ${progress.remaining} to go',
+                  context.l10n.progressRemaining(progress.current,
+                      progress.target, progress.remaining),
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
@@ -474,14 +477,14 @@ class _AchievementDetailSheet extends ConsumerWidget {
                         Navigator.pop(context);
                       },
                       icon: const Icon(Icons.celebration, size: 20),
-                      label: const Text('Celebrate'),
+                      label: Text(context.l10n.celebrate),
                     )
                   else
                     const SizedBox.shrink(),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Close'),
+                    child: Text(context.l10n.close),
                   ),
                 ],
               ),

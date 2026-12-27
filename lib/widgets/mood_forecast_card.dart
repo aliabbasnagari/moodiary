@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/context.dart';
 import '../state/mood_forecast_provider.dart';
 import '../screens/coping_library_screen.dart';
 import 'app_card.dart';
@@ -28,7 +29,7 @@ class MoodForecastCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Today\'s forecast',
+                    context.l10n.todaysForecast,
                     style:
                         Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
@@ -85,7 +86,7 @@ class MoodForecastCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Today\'s forecast',
+                  context.l10n.todaysForecast,
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
@@ -132,7 +133,8 @@ class MoodForecastCard extends ConsumerWidget {
                   ),
                 const SizedBox(height: 2),
                 Text(
-                  '${(forecast.confidence * 100).toStringAsFixed(0)}% confidence',
+                  context.l10n.confidencePercent(
+                      (forecast.confidence * 100).toStringAsFixed(0)),
                   style: Theme.of(context)
                       .textTheme
                       .labelSmall
@@ -155,7 +157,7 @@ class MoodForecastCard extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       alignment: Alignment.centerLeft,
                     ),
-                    child: const Text('Feeling low? Try a coping tool'),
+                    child: Text(context.l10n.feelingLowTryCopingTool),
                   ),
                 ],
               ],
