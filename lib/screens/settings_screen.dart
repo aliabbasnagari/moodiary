@@ -10,6 +10,7 @@ import '../widgets/app_card.dart';
 import '../widgets/export_dialog.dart';
 import '../widgets/goal_settings_dialog.dart';
 import '../widgets/reminder_settings_body.dart';
+import '../widgets/responsive.dart';
 import '../widgets/restore_dialog.dart';
 import 'crisis_support_screen.dart';
 import 'legal_screens.dart';
@@ -43,150 +44,175 @@ class SettingsScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: SingleChildScrollView(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _Section(
-                      title: 'Appearance',
-                      child: AppCard(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
-                        child: SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: isDark,
-                          title: Text(
-                            'Dark mode',
-                            style: TextStyle(color: context.onSurface),
-                          ),
-                          subtitle: Text(
-                            'A warm charcoal palette for low light.',
-                            style: TextStyle(color: context.onSurfaceMuted),
-                          ),
-                          onChanged: (value) {
-                            HapticFeedback.selectionClick();
-                            final next =
-                                value ? ThemeMode.dark : ThemeMode.light;
-                            ref.read(themeModeProvider.notifier).state = next;
-                            ref
-                                .read(appSettingsRepositoryProvider)
-                                .saveThemeMode(next);
-                          },
-                        ),
-                      ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final sections = <Widget>[
+              _Section(
+                title: 'Appearance',
+                child: AppCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: isDark,
+                    title: Text(
+                      'Dark mode',
+                      style: TextStyle(color: context.onSurface),
                     ),
-                    _Section(
-                      title: 'Daily reminder',
-                      child: AppCard(child: const ReminderSettingsBody()),
+                    subtitle: Text(
+                      'A warm charcoal palette for low light.',
+                      style: TextStyle(color: context.onSurfaceMuted),
                     ),
-                    _Section(
-                      title: 'Logging goal',
-                      child: AppCard(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
-                        child: _NavTile(
-                          icon: Icons.flag_outlined,
-                          title: 'Current goal',
-                          subtitle: goalSummary,
-                          onTap: () => showGoalSettingsDialog(context, ref),
-                        ),
-                      ),
-                    ),
-                    _Section(
-                      title: 'Your data',
-                      child: AppCard(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          children: [
-                            _NavTile(
-                              icon: Icons.ios_share,
-                              title: 'Export your diary',
-                              subtitle:
-                                  'Share as readable text, CSV, or a JSON backup.',
-                              onTap: () => showExportDialog(context, ref),
-                            ),
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: context.hairline,
-                            ),
-                            _NavTile(
-                              icon: Icons.settings_backup_restore,
-                              title: 'Restore from backup',
-                              subtitle:
-                                  'Paste a backup JSON to bring your entries back.',
-                              onTap: () => showRestoreDialog(context, ref),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    _Section(
-                      title: 'Support & legal',
-                      child: AppCard(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          children: [
-                            _NavTile(
-                              icon: Icons.support,
-                              title: 'Crisis & support resources',
-                              subtitle:
-                                  'Helplines and immediate help — available 24/7.',
-                              onTap: () => _push(
-                                  context, const CrisisSupportScreen()),
-                            ),
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: context.hairline,
-                            ),
-                            _NavTile(
-                              icon: Icons.privacy_tip_outlined,
-                              title: 'Privacy policy',
-                              subtitle: 'How Moodiary handles your data.',
-                              onTap: () => _push(
-                                  context, const PrivacyPolicyScreen()),
-                            ),
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: context.hairline,
-                            ),
-                            _NavTile(
-                              icon: Icons.gavel_outlined,
-                              title: 'Terms of service',
-                              subtitle: 'The agreement for using Moodiary.',
-                              onTap: () => _push(
-                                  context, const TermsOfServiceScreen()),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: Text(
-                        'Moodiary · your entries stay on this device',
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelSmall
-                            ?.copyWith(color: context.onSurfaceFaint),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                    onChanged: (value) {
+                      HapticFeedback.selectionClick();
+                      final next =
+                          value ? ThemeMode.dark : ThemeMode.light;
+                      ref.read(themeModeProvider.notifier).state = next;
+                      ref
+                          .read(appSettingsRepositoryProvider)
+                          .saveThemeMode(next);
+                    },
+                  ),
                 ),
               ),
-            ),
-          ),
+              _Section(
+                title: 'Daily reminder',
+                child: AppCard(child: const ReminderSettingsBody()),
+              ),
+              _Section(
+                title: 'Logging goal',
+                child: AppCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16),
+                  child: _NavTile(
+                    icon: Icons.flag_outlined,
+                    title: 'Current goal',
+                    subtitle: goalSummary,
+                    onTap: () => showGoalSettingsDialog(context, ref),
+                  ),
+                ),
+              ),
+              _Section(
+                title: 'Your data',
+                child: AppCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      _NavTile(
+                        icon: Icons.ios_share,
+                        title: 'Export your diary',
+                        subtitle:
+                            'Share as readable text, CSV, or a JSON backup.',
+                        onTap: () => showExportDialog(context, ref),
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: context.hairline,
+                      ),
+                      _NavTile(
+                        icon: Icons.settings_backup_restore,
+                        title: 'Restore from backup',
+                        subtitle:
+                            'Paste a backup JSON to bring your entries back.',
+                        onTap: () => showRestoreDialog(context, ref),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _Section(
+                title: 'Support & legal',
+                child: AppCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      _NavTile(
+                        icon: Icons.support,
+                        title: 'Crisis & support resources',
+                        subtitle:
+                            'Helplines and immediate help — available 24/7.',
+                        onTap: () =>
+                            _push(context, const CrisisSupportScreen()),
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: context.hairline,
+                      ),
+                      _NavTile(
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Privacy policy',
+                        subtitle: 'How Moodiary handles your data.',
+                        onTap: () =>
+                            _push(context, const PrivacyPolicyScreen()),
+                      ),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: context.hairline,
+                      ),
+                      _NavTile(
+                        icon: Icons.gavel_outlined,
+                        title: 'Terms of service',
+                        subtitle: 'The agreement for using Moodiary.',
+                        onTap: () =>
+                            _push(context, const TermsOfServiceScreen()),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ];
+
+            final contentWidth = dashboardContentWidth(constraints.maxWidth);
+            final twoColumn = contentWidth >= kTwoColumnMinWidth;
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: dashboardMaxWidth(constraints.maxWidth),
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (twoColumn)
+                          Wrap(
+                            spacing: 16,
+                            children: [
+                              for (final section in sections)
+                                SizedBox(
+                                  width: (contentWidth - 16) / 2,
+                                  child: section,
+                                ),
+                            ],
+                          )
+                        else
+                          ...sections,
+                        const SizedBox(height: 8),
+                        Center(
+                          child: Text(
+                            'Moodiary · your entries stay on this device',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: context.onSurfaceFaint),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

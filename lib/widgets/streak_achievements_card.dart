@@ -29,7 +29,6 @@ class StreakAchievementsCard extends ConsumerWidget {
     final unlockedCount = progress.where((p) => p.unlocked).length;
 
     return AppCard(
-      margin: const EdgeInsets.only(bottom: 16),
       borderColor: const Color(0xFFFFC857),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

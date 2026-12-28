@@ -257,6 +257,25 @@ widgets (device/plugin).
 - [ ] Cold start < 2s on a mid-range Android; jank rate < 1% on core flows
 - [ ] One live A/B experiment running with a documented readout plan
 
+**Status (2026-12-28):** ✅ Large screens shipped: deliberate two-family
+responsive layout via shared constants in `lib/widgets/responsive.dart`.
+Dashboard screens (home body, Settings) widen to a 1000px cap at ≥900dp
+window width; the stats card grid splits into two columns at ≥840dp of
+content width (`_StatsTab` LayoutBuilder + Wrap), and Settings sections
+flow two-up the same way. Vertical text flows — the home Log tab and the
+journal Entries list — keep the 760px reading column inside the wide body,
+and text-centric screens (legal, crisis, weekly report, thought record,
+grounding, breathing) stay capped at every size, per the "deliberate"
+guidance. Fixed a real narrow-width overflow the grid exposed: the weekly
+recap's Best/Hardest day chips are now `Flexible` and wrap instead of
+overflowing. Phone-width rendering is pixel-identical to before (all
+thresholds sit above the 800dp test surface), so the existing suite needed
+no changes; `test/large_screen_test.dart` covers the wide stats grid, wide
+Settings, single-column fallbacks at phone and foldable widths, and the
+reading-column caps. Suite: 181 tests green.
+⏳ Remaining: localization extraction (dedicated L refactor), feature flags
++ A/B, performance pass, beta/release channels (store consoles).
+
 ---
 
 ## Cross-cutting quality bar (every phase)

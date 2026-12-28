@@ -17,6 +17,7 @@ import '../widgets/mood_nudge_banner.dart';
 import '../widgets/mood_picker.dart';
 import '../widgets/mood_timeline.dart';
 import '../widgets/reminder_sheet.dart';
+import '../widgets/responsive.dart';
 import '../widgets/today_card.dart';
 import '../widgets/week_mood_strip.dart';
 import 'crisis_support_screen.dart';
@@ -109,49 +110,53 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
         ),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildLogTab(),
-                        _buildTimelineTab(),
-                        const MoodJournalScreen(),
-                      ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: dashboardMaxWidth(constraints.maxWidth),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildLogTab(),
+                          _buildTimelineTab(),
+                          const MoodJournalScreen(),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: TextButton(
-                onPressed: () => Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CrisisSupportScreen(),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: TextButton(
+                  onPressed: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CrisisSupportScreen(),
+                    ),
                   ),
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.onSurfaceMuted,
-                  visualDensity: VisualDensity.compact,
-                ),
-                child: const Text(
-                  'Need help now?',
-                  style: TextStyle(
-                    fontSize: 12,
-                    decoration: TextDecoration.underline,
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.onSurfaceMuted,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text(
+                    'Need help now?',
+                    style: TextStyle(
+                      fontSize: 12,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -170,7 +175,12 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
   }
 
   Widget _buildLogTab() {
-    return SingleChildScrollView(
+    // A vertical text flow: stays a reading column even inside the wide
+    // dashboard body on large windows.
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: kReadingColumn),
+        child: SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,8 +242,10 @@ class _MoodHomeScreenState extends ConsumerState<MoodHomeScreen>
               ],
             ),
           ),
-        ],
+          ],
+        ),
       ),
+    ),
     );
   }
 

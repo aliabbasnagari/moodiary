@@ -120,18 +120,22 @@ class WeeklyRecapCard extends ConsumerWidget {
             Row(
               children: [
                 if (recap.bestDay != null)
-                  _DayChip(
-                    label: 'Best',
-                    date: recap.bestDay!,
-                    color: const Color(0xFF8AC926),
+                  Flexible(
+                    child: _DayChip(
+                      label: 'Best',
+                      date: recap.bestDay!,
+                      color: const Color(0xFF8AC926),
+                    ),
                   ),
                 if (recap.bestDay != null && recap.worstDay != null)
                   const SizedBox(width: 8),
                 if (recap.worstDay != null)
-                  _DayChip(
-                    label: 'Hardest',
-                    date: recap.worstDay!,
-                    color: const Color(0xFFE76F51),
+                  Flexible(
+                    child: _DayChip(
+                      label: 'Hardest',
+                      date: recap.worstDay!,
+                      color: const Color(0xFFE76F51),
+                    ),
                   ),
               ],
             ),

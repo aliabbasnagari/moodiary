@@ -14,6 +14,7 @@ import '../widgets/mood_entry_edit_dialog.dart';
 import '../widgets/mood_face.dart';
 import '../widgets/mood_recovery_card.dart';
 import '../widgets/mood_trend_chart.dart';
+import '../widgets/responsive.dart';
 import '../widgets/streak_achievements_card.dart';
 import '../widgets/trigger_insights_card.dart';
 import 'weekly_report_screen.dart';
@@ -86,36 +87,44 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
   }
 
   /// Pure entry browsing — filter bar plus the entries grouped by day.
+  ///
+  /// A vertical reading list: stays a reading column even inside the wide
+  /// dashboard body on large windows.
   Widget _buildEntriesTab(List<MoodEntry> entries) {
     if (entries.isEmpty) {
-      return Column(
-        children: [
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: JournalFilterBar(),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.filter_alt_off,
-                      size: 36, color: context.onSurfaceFaint),
-                  const SizedBox(height: 8),
-                  Text(
-                    'No entries match your filters.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: context.onSurfaceMuted),
-                  ),
-                ],
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: kReadingColumn),
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: JournalFilterBar(),
               ),
-            ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.filter_alt_off,
+                          size: 36, color: context.onSurfaceFaint),
+                      const SizedBox(height: 8),
+                      Text(
+                        'No entries match your filters.',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: context.onSurfaceMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       );
     }
 
@@ -132,54 +141,62 @@ class _MoodJournalScreenState extends ConsumerState<MoodJournalScreen>
     final sortedDays = groupedEntries.keys.toList()
       ..sort((a, b) => b.compareTo(a));
 
-    return CustomScrollView(
-      slivers: [
-        // Filter bar pinned at the very top.
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: JournalFilterBar(),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, i) {
-                final dayKey = sortedDays[i];
-                final dayEntries = groupedEntries[dayKey]!;
-                final date = DateFormat(
-                  'EEEE, MMMM d, yyyy',
-                ).format(dayEntries[0].loggedAt);
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8, left: 4),
-                      child: Text(
-                        date,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    for (final entry in dayEntries)
-                      _JournalEntryCard(entry: entry),
-                  ],
-                );
-              },
-              childCount: sortedDays.length,
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: kReadingColumn),
+        child: CustomScrollView(
+          slivers: [
+            // Filter bar pinned at the very top.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: JournalFilterBar(),
+              ),
             ),
-          ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) {
+                    final dayKey = sortedDays[i];
+                    final dayEntries = groupedEntries[dayKey]!;
+                    final date = DateFormat(
+                      'EEEE, MMMM d, yyyy',
+                    ).format(dayEntries[0].loggedAt);
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8, left: 4),
+                          child: Text(
+                            date,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        for (final entry in dayEntries)
+                          _JournalEntryCard(entry: entry),
+                      ],
+                    );
+                  },
+                  childCount: sortedDays.length,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
 /// The analytics view: trend chart plus the insight cards.
+///
+/// A dashboard: one column of cards on phone-width content, two columns
+/// once the content is wide enough (large windows, tablets, foldables).
 class _StatsTab extends ConsumerWidget {
   const _StatsTab();
 
@@ -187,37 +204,59 @@ class _StatsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.tonalIcon(
-              icon: const Icon(Icons.insights_outlined),
-              label: const Text('View weekly report'),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const WeeklyReportScreen(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const gap = 16.0;
+          final twoColumn = constraints.maxWidth >= kTwoColumnMinWidth;
+          final cards = <Widget>[
+            const MoodTrendChart(),
+            const MoodCalendarHeatmap(),
+            const WeeklyRecapCard(),
+            const TriggerInsightsCard(),
+            const MoodRecoveryCard(),
+            const StreakAchievementsCard(),
+            const HighlightsCard(),
+          ];
+          return Column(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonalIcon(
+                  icon: const Icon(Icons.insights_outlined),
+                  label: const Text('View weekly report'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const WeeklyReportScreen(),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const MoodTrendChart(),
-          const SizedBox(height: 16),
-          const MoodCalendarHeatmap(),
-          const SizedBox(height: 16),
-          const WeeklyRecapCard(),
-          const SizedBox(height: 16),
-          const TriggerInsightsCard(),
-          const SizedBox(height: 16),
-          const MoodRecoveryCard(),
-          const SizedBox(height: 16),
-          const StreakAchievementsCard(),
-          const SizedBox(height: 16),
-          const HighlightsCard(),
-          const SizedBox(height: 16),
-        ],
+              const SizedBox(height: 16),
+              if (twoColumn)
+                Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final card in cards)
+                      SizedBox(
+                        width: (constraints.maxWidth - gap) / 2,
+                        child: card,
+                      ),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    for (var i = 0; i < cards.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 16),
+                      cards[i],
+                    ],
+                  ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
